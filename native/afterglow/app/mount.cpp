@@ -16,6 +16,7 @@
 #include "afterglow/app/play_start.hpp"
 #include "afterglow/frame.hpp"
 #include "afterglow/data_rows.hpp"
+#include "afterglow/hand_off.hpp"
 #include "afterglow/app/update_prompt.hpp"
 #include "afterglow/sound/app/sound_app.hpp" // stage S
 #include "afterglow/text_engine.hpp"
@@ -30,9 +31,11 @@ extern "C"
 #include "tube_i18n.h"
 #include "tube_provider.h"
 #include "tube_background_play.h"
+#include "tube_player_extra.h"
 #include "tube_ui_style.h"
 }
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -303,9 +306,9 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
                 return g_mount->start.cancel();
             });
         m.frame = std::make_unique<Frame>(m.platform, m.source, fonts, options);
-        // A startup section that is a protected profile: the accounts screen asks for its password first.
-        if (const char *boot = tube_boot_section(); boot != nullptr && std::strncmp(boot, "library:profile:", 16) == 0)
-            m.frame->open(Route{ScreenId::accounts, boot, {}});
+        // The startup section, the choice of an account, or a protected profile asking for its password
+        // (afterglow/hand_off.hpp): above Home, as the classic browser opened its startup folder.
+        open_startup(*m.frame, tube_boot_section(), tube_boot_section_title(), tube_select_account_on_boot() != 0);
         // stage S: the interface's recordings (read once per run), and the welcome of a cold start.
         sound::app_begin(m.platform, options.opening);
         evo_boot_log("afterglow: interface up, look %s, %dx%d", m.frame->look().id, width, height);
@@ -326,6 +329,17 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
     {
         m.frame->resume(); // the start ended without the player and without a failure of its own
     }
+    // The player's video actions stopped the video for a place of the browser (Open channel, a channel
+    // row, Search, Show QR codes): its screen opens above the page the video was started from.
+    {
+        char target[EVO_PROVIDER_MAX_ITEM_ID];
+        char title[EVO_PROVIDER_MAX_TITLE];
+        const int browse = tube_player_take_browse(target, sizeof target, title, sizeof title);
+        if (browse != 0 && !open_browse(*m.frame, browse, target, title))
+            evo_boot_log("afterglow: the player left for a place no screen shows (kind %d)", browse);
+    }
+    // Screen dimming while browsing: the app's idle clock (tube_player_extra) decides the level.
+    m.frame->set_dim(static_cast<float>(std::clamp(tube_extra_dim_percent(), 0, 100)) / 100.0f);
     const bool continuous_input = m.last_render != 0.0 && now - m.last_render < 0.5;
     m.last_render = now;
 

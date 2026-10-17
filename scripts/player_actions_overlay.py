@@ -312,48 +312,10 @@ def _host(replace, player):
         g_tube_recovery_launch = false;''')
     replace(host, '    // End ProsperoTube unavailable phone wait.', '''    // End ProsperoTube unavailable phone wait.
     // ProsperoTube player browse request: Open channel and Search left the player for this.
-    if (m_providerId == "youtube") {
-        char target[160], crumb[192];
-        const int browse = tube_player_take_browse(target, sizeof target, crumb, sizeof crumb);
-        if (browse == 1) { evo_rmlui_provider_push_folder(target, crumb); return; }
-        if (browse == 2) { openSearch(); return; }
-    }
+    /* Afterglow's mount takes the request and opens the matching screen (native/afterglow/hand_off.hpp);
+       the hidden browser underneath opens nothing. Without the interface nobody would: it is dropped. */
+    if (evo_hui_afterglow_unavailable()) tube_player_take_browse(nullptr, 0, nullptr, 0);
     // End ProsperoTube player browse request.''')
-    ui = player + 'ui_rml/src/evo_rmlui_provider.cpp'
-    ui_header = player + 'ui_rml/include/evo_rmlui_provider.h'
-    replace(ui_header, '    void ReplaceFolder(const char* parent, const char* title);',
-            '    void ReplaceFolder(const char* parent, const char* title);\n    void PushFolder(const char* parent, const char* title);')
-    replace(ui_header, 'void evo_rmlui_provider_replace_folder(const char* parent, const char* title);',
-            'void evo_rmlui_provider_replace_folder(const char* parent, const char* title);\n'
-            '/* Open a folder one level above the list on screen; Back returns to that list. */\n'
-            'void evo_rmlui_provider_push_folder(const char* parent, const char* title);')
-    replace(ui, 'void EvoRmlProviderHost::ReplaceFolder(const char* parent, const char* title)\n{',
-            '''void EvoRmlProviderHost::PushFolder(const char* parent, const char* title)
-{
-    // ProsperoTube pushed folder
-    if (!parent || !*parent || m_provider_id != "youtube") return;
-    const auto* row = GetFocusedRow();
-    const int slot = row ? row->index : 0;
-    if (!m_model.query.empty() && m_stack.size() == m_search_depth && *tube_search_folder()) {
-        /* Typed results stay a level of their own under the new folder. */
-        m_pos_stack.push_back({0, 0});
-        m_stack.push_back(tube_search_folder());
-        m_crumbs.push_back(std::string("Search: ") + m_model.query.c_str());
-        m_model.query = "";
-        if (m_model_handle) m_model_handle.DirtyVariable("query");
-    }
-    m_pos_stack.push_back({m_row_offset, slot});
-    m_stack.push_back(parent); m_crumbs.push_back(title && *title ? title : "Channel");
-    m_page = 0; RequestPage(m_stack.back().c_str(), 0);
-    // End ProsperoTube pushed folder
-}
-
-void EvoRmlProviderHost::ReplaceFolder(const char* parent, const char* title)
-{''')
-    replace(ui, 'void evo_rmlui_provider_replace_folder(const char* parent, const char* title)\n{',
-            'void evo_rmlui_provider_push_folder(const char* parent, const char* title)\n{\n'
-            '    EvoRmlProviderHost::Instance().PushFolder(parent, title);\n}\n\n'
-            'void evo_rmlui_provider_replace_folder(const char* parent, const char* title)\n{')
 
 
 def _dimming(replace, player):

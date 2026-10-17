@@ -48,4 +48,18 @@ for needed in ("int evo_hui_afterglow_unavailable(void)", "return kit().state ==
 assert "int  evo_hui_afterglow_unavailable(void);" in (player / "ui_kit/include/evo_hui.h").read_text()
 page = (player / "assets/rml/youtube.rml").read_text()
 assert "The interface could not start" in page and "Try again" in page and "Close ProsperoTube" in page
+# The player's video actions (Open channel, a channel row, Search, Show QR codes) leave for Afterglow's own
+# screens: the mount takes the request each frame after the player had the screen and opens the screen through
+# the frame (afterglow/hand_off.hpp; boards/hand_off.json drive each route on the host). A cold start opens the
+# startup section or the account choice the same way, and the browsing screens dim as the player does.
+render = part(mount, "bool mount_render(", "\n}\n")
+assert "tube_player_take_browse(target, sizeof target, title, sizeof title)" in render
+assert "open_browse(*m.frame, browse, target, title)" in render
+assert render.index("m.frame->resume();") < render.index("tube_player_take_browse(") < render.index("m.frame->update(")
+assert "open_startup(*m.frame, tube_boot_section(), tube_boot_section_title(), tube_select_account_on_boot() != 0)" in render
+assert "library:profile:" not in render  # the locked profile is one of the startup routes now
+assert "m.frame->set_dim(static_cast<float>(std::clamp(tube_extra_dim_percent(), 0, 100)) / 100.0f);" in render
+assert render.index("set_dim(") < render.index("m.frame->update(")
+assert '#include "tube_player_extra.h"' in mount and '#include "afterglow/hand_off.hpp"' in mount
+print("PASS: the player's Open channel, Search and Show QR codes, the startup section and screen dimming reach Afterglow")
 print("PASS: the Afterglow hand-over carries the list a video was chosen from into the provider screen's selection; the page without the kit retries or closes")

@@ -6,6 +6,7 @@
 // video.hpp says what the page reads.
 
 #include "afterglow/screens/video.hpp"
+#include "afterglow/hand_off.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -219,8 +220,18 @@ void VideoPage::enter(const Route &route, UpdateContext &context, bool restored)
     *this = VideoPage();
     route_ = route;
     id_ = route.argument;
+    // "<id>/share" (afterglow/hand_off.hpp): the player's Show QR codes opens the page on its share layer.
+    const bool share = id_.size() > kShareLayer.size() && id_.compare(id_.size() - kShareLayer.size(), kShareLayer.size(), kShareLayer) == 0;
+    if (share)
+        id_.resize(id_.size() - kShareLayer.size());
     details_id_ = "details:" + id_;
     links_id_ = "link:video:" + id_;
+    if (share)
+    {
+        layer_ = Layer::share;
+        shown_layer_ = Layer::share;
+        share_asked_ = true;
+    }
     list_.style.highlight.kind = ui::HighlightKind::fill;
     list_.style.row_height = 68.0f;
     list_.style.title_size = kTypeRow;

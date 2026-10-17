@@ -171,6 +171,31 @@ void Frame::open(const Route &route, Move move)
     start_move(arriving.move, {});
 }
 
+void Frame::go(const Route &route, Move move)
+{
+    if (!stack_.empty() && stack_.back()->route.screen == route.screen && stack_.back()->route.argument == route.argument)
+        return; // already on screen: nothing is stacked twice
+    if (stack_.empty() || stack_.back()->screen->id() == ScreenId::opening)
+        open(Route{ScreenId::home, {}, {}}); // Circle on the new screen lands on Home
+    // The picture of a video that went to the player would fly back to a card the new screen covers.
+    launch_ = Launch{};
+    rail_open_ = false;
+    rail_amount_.target = 0.0f;
+    push(route, move, {});
+    apply_requests();
+}
+
+float Frame::dim_level() const
+{
+    if (text_sheet_.open() || stack_.empty())
+        return 0.0f;
+    const ScreenId top = stack_.back()->screen->id();
+    // A device code or a pairing code is read off the screen while nobody touches the pad.
+    if (top == ScreenId::sign_in || top == ScreenId::link_phone || top == ScreenId::opening)
+        return 0.0f;
+    return std::clamp(dim_target_, 0.0f, 1.0f);
+}
+
 void Frame::resume()
 {
     idle_ = 0.0f;
@@ -544,6 +569,8 @@ void Frame::update(const InputFrame &input, float dt, std::string_view typed)
     rail_amount_.update(dt, options_.reduced_motion ? 60.0f : 16.0f);
     rail_pos_.target = static_cast<float>(rail_focus_);
     rail_pos_.update(dt, options_.reduced_motion ? 60.0f : 22.0f);
+    dim_.target = dim_level();
+    dim_.update(dt, options_.reduced_motion ? 60.0f : 6.0f);
     toasts_.update(dt, feedback_);
     dialog_.update(dt);
     launch_.move.update(dt);

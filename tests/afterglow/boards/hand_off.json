@@ -1,0 +1,202 @@
+{
+ "about": "What the app opens from outside a screen: the place the player's video actions left for (Open channel, a channel row, Search, Show QR codes, a playlist), the startup section and the account choice at a cold start, and the screen-dimming preference over the browsing screens. A \"browse\" step is what tube_player_take_browse hands the mount after the player stopped (kind 1 a place, 2 Search); \"startup\" is what the mount opens the interface with; a \"dim\" step is tube_extra_dim_percent() as a fraction.",
+ "boards": [
+  {
+   "name": "hand-off-channel",
+   "about": "Open channel in the player's actions: the channel's page opens above Home.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "channel:UCnorthlightatlas0000000", "title": "Northlight Atlas"}, "wait": 1.0}],
+   "expect": {"screen": "channel", "argument": "UCnorthlightatlas0000000", "moving": 0, "rail_open": 0,
+              "state": {"load": "ready", "name": "Northlight Atlas"}, "asked": ["channel:UCnorthlightatlas0000000"]}
+  },
+  {
+   "name": "hand-off-channel-back",
+   "about": "Circle on that channel returns to the page the video was started from.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "channel:UCnorthlightatlas0000000", "title": "Northlight Atlas"}, "wait": 1.0},
+             {"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home", "argument": "", "moving": 0}
+  },
+  {
+   "name": "hand-off-channel-from-rail",
+   "about": "With the rail open when the player stopped, the channel still opens and the rail closes.",
+   "fixture": "signed-in",
+   "route": {"screen": "reader", "argument": "settings:about:credits", "title": "Credits"},
+   "steps": [{"press": "left"}, {"browse": {"kind": 1, "target": "channel:UCnorthlightatlas0000000", "title": "Northlight Atlas"}, "wait": 1.0}],
+   "expect": {"screen": "channel", "argument": "UCnorthlightatlas0000000", "rail_open": 0}
+  },
+  {
+   "name": "hand-off-search",
+   "about": "Search in the player's actions: the search screen opens with an empty field.",
+   "fixture": "guest",
+   "steps": [{"browse": {"kind": 2, "target": "", "title": ""}, "wait": 1.0}],
+   "expect": {"screen": "search", "argument": "", "moving": 0}
+  },
+  {
+   "name": "hand-off-search-back",
+   "fixture": "guest",
+   "steps": [{"browse": {"kind": 2, "target": "", "title": ""}, "wait": 1.0}, {"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home", "moving": 0}
+  },
+  {
+   "name": "hand-off-search-on-search",
+   "about": "Asked for the screen that is already on top, nothing is stacked twice: one Circle leaves it.",
+   "fixture": "guest",
+   "steps": [{"browse": {"kind": 2, "target": "", "title": ""}, "wait": 1.0}, {"browse": {"kind": 2, "target": "", "title": ""}, "wait": 1.0},
+             {"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home", "dialog": 0}
+  },
+  {
+   "name": "hand-off-share",
+   "about": "Show QR codes on the player's links list: the video page opens on its share layer with the links' QR codes.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "link:video:pT5xRidgeLn", "title": "Share link"}, "wait": 1.5}],
+   "expect": {"screen": "video", "argument": "pT5xRidgeLn/share", "focus": "share/time",
+              "state": {"layer": "share", "video": "pT5xRidgeLn"}, "asked": ["link:video:pT5xRidgeLn", "details:pT5xRidgeLn"]}
+  },
+  {
+   "name": "hand-off-share-closed",
+   "about": "Circle puts the share layer away and leaves the video page on its own.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "link:video:pT5xRidgeLn", "title": "Share link"}, "wait": 1.5}, {"press": "circle", "wait": 0.6}],
+   "expect": {"screen": "video", "state": {"layer": "none"}}
+  },
+  {
+   "name": "hand-off-link-other",
+   "about": "A channel's or a playlist's links list opens as text to read, as Settings opens an address.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "link:channel:UCnorthlightatlas0000000", "title": "Share link"}, "wait": 1.0}],
+   "expect": {"screen": "reader", "argument": "link:channel:UCnorthlightatlas0000000"}
+  },
+  {
+   "name": "hand-off-playlist",
+   "about": "A playlist named by the player's lists opens as a grid.",
+   "fixture": "signed-in",
+   "steps": [{"browse": {"kind": 1, "target": "library:playlist:PLnorthernlights0001", "title": "Northern Lights, Start to Finish"}, "wait": 1.0}],
+   "expect": {"screen": "grid", "argument": "library:playlist:PLnorthernlights0001"}
+  },
+  {
+   "name": "hand-off-unknown",
+   "about": "A place no screen shows leaves the interface where it was.",
+   "fixture": "guest",
+   "steps": [{"browse": {"kind": 1, "target": "settings:remote", "title": "Remote"}, "wait": 1.0}],
+   "expect": {"screen": "home", "argument": ""}
+  },
+  {
+   "name": "hand-off-over-opening",
+   "about": "During the opening moment the place opens above Home, so Circle lands on Home.",
+   "fixture": "guest",
+   "opening": true,
+   "settle": 0.2,
+   "steps": [{"browse": {"kind": 2, "target": "", "title": ""}, "wait": 1.0}, {"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home", "moving": 0}
+  },
+  {
+   "name": "startup-subscriptions",
+   "about": "Startup section Subscriptions opens above Home.",
+   "fixture": "signed-in",
+   "startup": {"section": "library:subscriptions", "title": "Subscriptions"},
+   "expect": {"screen": "subscriptions", "moving": 0}
+  },
+  {
+   "name": "startup-subscriptions-back",
+   "fixture": "signed-in",
+   "startup": {"section": "library:subscriptions", "title": "Subscriptions"},
+   "steps": [{"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home"}
+  },
+  {
+   "name": "startup-history",
+   "about": "Continue watching & history opens the Library on its History tab.",
+   "fixture": "d-signed-in",
+   "startup": {"section": "history", "title": "Continue watching & history"},
+   "expect": {"screen": "library", "argument": "history", "state": {"tab": "history"}}
+  },
+  {
+   "name": "startup-queue",
+   "fixture": "d-signed-in",
+   "startup": {"section": "queue", "title": "Play queue"},
+   "expect": {"screen": "library", "argument": "queue", "state": {"tab": "queue"}}
+  },
+  {
+   "name": "startup-watch-later",
+   "fixture": "d-signed-in",
+   "startup": {"section": "library:watch_later", "title": "Watch later"},
+   "expect": {"screen": "library", "argument": "watch_later", "state": {"tab": "watch_later"}}
+  },
+  {
+   "name": "startup-youtube-history",
+   "fixture": "signed-in",
+   "startup": {"section": "library:history", "title": "YouTube history"},
+   "expect": {"screen": "grid", "argument": "library:history"}
+  },
+  {
+   "name": "startup-section",
+   "fixture": "guest",
+   "startup": {"section": "section:gaming", "title": "Gaming"},
+   "expect": {"screen": "grid", "argument": "section:gaming"}
+  },
+  {
+   "name": "startup-followed",
+   "fixture": "guest",
+   "startup": {"section": "subscriptions", "title": "Followed channels"},
+   "expect": {"screen": "channels", "argument": "subscriptions"}
+  },
+  {
+   "name": "startup-notifications",
+   "fixture": "signed-in",
+   "startup": {"section": "library:notifications", "title": "Notifications"},
+   "expect": {"screen": "notifications"}
+  },
+  {
+   "name": "startup-home",
+   "about": "The main menu as startup section: Home, as without one.",
+   "fixture": "guest",
+   "startup": {"section": "", "title": "Main menu"},
+   "expect": {"screen": "home", "argument": ""}
+  },
+  {
+   "name": "startup-account",
+   "about": "Select account on boot: the accounts screen comes first, above Home.",
+   "fixture": "signed-in",
+   "startup": {"section": "library:subscriptions", "title": "Subscriptions", "account": true},
+   "expect": {"screen": "accounts", "argument": ""}
+  },
+  {
+   "name": "startup-account-back",
+   "fixture": "signed-in",
+   "startup": {"section": "", "title": "Main menu", "account": true},
+   "steps": [{"press": "circle", "wait": 1.0}],
+   "expect": {"screen": "home"}
+  },
+  {
+   "name": "dim-browsing",
+   "about": "Screen dimming while browsing: black over the whole page, at the preference's strength.",
+   "fixture": "guest",
+   "steps": [{"dim": 0.8, "wait": 1.5}],
+   "expect": {"screen": "home", "dim": 80, "pixels": [[960, 540, 0, 0, 0], [200, 900, 0, 0, 0], [1700, 120, 0, 0, 0]]}
+  },
+  {
+   "name": "dim-back",
+   "about": "Input brings the picture back: the level goes to 0 again.",
+   "fixture": "guest",
+   "steps": [{"dim": 0.8, "wait": 1.0}, {"dim": 0.0, "wait": 1.0}],
+   "expect": {"screen": "home", "dim": 0}
+  },
+  {
+   "name": "dim-over-rail",
+   "about": "The dimming covers the frame's own layers too (here the rail).",
+   "fixture": "guest",
+   "steps": [{"press": "left"}, {"dim": 0.8, "wait": 1.5}],
+   "expect": {"rail_open": 1, "dim": 80, "pixels": [[100, 540, 0, 0, 0]]}
+  },
+  {
+   "name": "dim-sign-in",
+   "about": "The device code must stay readable: the sign-in page never dims.",
+   "fixture": "guest",
+   "route": {"screen": "sign_in"},
+   "steps": [{"dim": 0.8, "wait": 1.0}],
+   "expect": {"screen": "sign_in", "dim": 0}
+  }
+ ]
+}

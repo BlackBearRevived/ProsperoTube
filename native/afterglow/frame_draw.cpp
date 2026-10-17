@@ -424,6 +424,9 @@ void Frame::draw(gfx::DrawList &world, gfx::DrawList &ui, std::uint32_t glass)
     ui::Canvas canvas{ui, fonts_, glass, clock_};
     toasts_.draw(canvas);
     dialog_.draw(canvas);
+    // Screen dimming while browsing (set_dim): black over everything, as the player dims its picture.
+    if (dim_.value > 0.004f)
+        ui.rounded_rect({0.0f, 0.0f, gfx::kVirtualWidth, gfx::kVirtualHeight}, 0.0f, kBlack.with_alpha(tween::clamp01(dim_.value)));
     measure(world, ui);
     stats_.draw_ms = static_cast<float>(now_ms() - started);
 }
@@ -469,6 +472,7 @@ std::string Frame::snapshot_json() const
     json_number(out, "rail_open", rail_open_ ? 1 : 0);
     json_number(out, "notification_unseen", -1); // no background notification polling in the first release
     json_number(out, "attract", attract_ ? 1 : 0);
+    json_number(out, "dim", static_cast<long>(dim_level() * 100.0f + 0.5f)); // what the dimming moves to, in percent
     json_number(out, "dialog", dialog_.is_open() ? 1 : 0);
     json_number(out, "sheet", sheet_.open() ? 1 : 0);
     json_number(out, "typing", text_sheet_.open() ? 1 : 0);

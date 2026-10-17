@@ -61,7 +61,8 @@ native/afterglow/
   data_fixture.hpp/.cpp  Source from files (tests)
   screen.hpp          Screen, Route, Phase, Nav, contexts, the factories
   frame.hpp/.cpp      the stack, hand-overs, input routing, attract mode
-  frame_draw.cpp      page ground, rail, header, hints, snapshot
+  frame_draw.cpp      page ground, rail, header, hints, screen dimming, snapshot
+  hand_off.hpp/.cpp   what the app opens from outside a screen: the player's places, the startup section
   sheet.hpp/.cpp      the frame's sheets: a row's actions, a text that is typed
   sound/              what a step's cues and pulses become: recordings, rules, the port and the pad
                       (requests/S.md describes it; sound/app/ is the console's side)
@@ -779,6 +780,21 @@ EVO's Makefile, ships the four faces as assets and hooks EVO in three places:
    Circle on the main menu.
 3. **The report.** `evo_hui_dev_focus_json()` answers with the document name
    `afterglow` and `Frame::snapshot_json()` while the interface is shown.
+
+**Places opened from outside a screen** (`hand_off.hpp`, `Frame::go`). The
+player's video actions stop the video for Open channel, a channel row, Search
+or Show QR codes (`tube_player_take_browse`); the provider screen no longer
+opens these in its hidden browser. After the player had the screen, the mount
+takes the request and opens the matching screen above the page the video was
+started from: the channel page, the search screen, the video page on its share
+layer (`<id>/share`), the reader for a channel's or playlist's links, a grid
+for a playlist. A cold start opens the startup section (Library tab,
+Subscriptions, channels, notifications, a grid) or the account choice above
+Home the same way. Boards: `tests/afterglow/boards/hand_off.json`.
+
+**Screen dimming.** The app's idle clock (`tube_extra_dim_percent()`) is handed
+to `Frame::set_dim` every frame; the frame draws black over everything, except
+on the sign-in and phone-link pages and while text is typed.
 
 **No switch.** The Interface preference and the `afterglow.on` / `afterglow.off`
 files of the console sessions went with Classic in 1.000.010; an `interface`

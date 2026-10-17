@@ -25,6 +25,7 @@
 
 #include "afterglow/data_fixture.hpp"
 #include "afterglow/frame.hpp"
+#include "afterglow/hand_off.hpp"
 #include "afterglow/sound/recorder.hpp" // stage S
 #include "afterglow/text_engine.hpp"
 #include "afterglow/player/host/board.hpp" // package H
@@ -952,6 +953,10 @@ int main(int argc, char **argv)
                 ScreenId screen = ScreenId::home;
                 if (cJSON_IsObject(route) && screen_from_name(text_of(route, "screen", "home"), &screen))
                     frame.open(Route{screen, text_of(route, "argument"), text_of(route, "title")});
+                // "startup": the startup section and the account choice the mount opens a cold start with.
+                if (const cJSON *startup = cJSON_GetObjectItemCaseSensitive(board, "startup"); cJSON_IsObject(startup))
+                    open_startup(frame, text_of(startup, "section"), text_of(startup, "title"),
+                                 cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(startup, "account")));
 
                 // ---- stage S: this board's sound, with what its "sound" object sets of Settings > Interface > Sounds
                 sound::Recorder heard;
@@ -1109,6 +1114,12 @@ int main(int argc, char **argv)
                         if (input.pressed == 0 && direction == Direction::none)
                             fail(results, name, look_id, "unknown button in a step: " + press);
                     }
+                    // "browse": what the player's menu left for after the video stopped (tube_player_take_browse);
+                    // "dim": the screen-dimming level the app's idle clock decided, 0..1.
+                    if (const cJSON *browse = cJSON_GetObjectItemCaseSensitive(step, "browse"); cJSON_IsObject(browse))
+                        open_browse(frame, static_cast<int>(number_of(browse, "kind", 0)), text_of(browse, "target"), text_of(browse, "title"));
+                    if (const cJSON *dim = cJSON_GetObjectItemCaseSensitive(step, "dim"); cJSON_IsNumber(dim))
+                        frame.set_dim(static_cast<float>(dim->valuedouble));
                     run(static_cast<float>(number_of(step, "wait", press.empty() ? 0.5 : hold.empty() ? 0.35 : 1.0)), input, !hold.empty());
                 }
                 // The last frame is drawn twice: glyphs first asked for in it are in the atlas for the second.

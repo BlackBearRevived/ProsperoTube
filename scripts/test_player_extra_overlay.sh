@@ -52,7 +52,13 @@ assert screen.count('tube_extra_dim_percent() > 0') == 2
 assert host.count('tube_player_take_launch(&queued) || tube_take_next(&queued)') == 1
 assert host.count('tube_error_fix_relaxed() ? tube_error_fix_choice(choices, count)') == 1
 assert host.index('// ProsperoTube player browse request') < host.index('    evo_provider_selection_t sel;\n    evo_provider_item_t queued;')
-assert browser.count('void EvoRmlProviderHost::PushFolder(const char* parent, const char* title)') == 1
+# Open channel, Search and Show QR codes leave the player for Afterglow's screens (the mount takes the
+# request): the hidden browser underneath pushes no folder and opens no search of its own.
+browse = host[host.index('// ProsperoTube player browse request'):host.index('// End ProsperoTube player browse request.')]
+assert 'openSearch()' not in browse and 'push_folder' not in browse
+assert 'if (evo_hui_afterglow_unavailable()) tube_player_take_browse(nullptr, 0, nullptr, 0);' in browse
+assert host.count('tube_player_take_browse') == 1
+assert 'PushFolder' not in browser and 'evo_rmlui_provider_push_folder' not in host
 # Dimming: input is taken before any screen sees it, the level is decided once a
 # frame ahead of the redraw decision, and each player surface has its black layer (the classic browser's
 # went with it in 1.000.010).

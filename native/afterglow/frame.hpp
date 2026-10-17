@@ -134,6 +134,17 @@ class Frame final : private Nav
 
     // Replaces the stack: what the app opens the interface with, and tests.
     void open(const Route &route, Move move = Move::cut);
+    // Opens a screen above the one on screen from outside an update (the app's
+    // hand-offs, afterglow/hand_off.hpp): at once, the rail closed, above Home
+    // during the opening moment, and not twice when it is already on top.
+    void go(const Route &route, Move move = Move::fade);
+    // The screen-dimming preference's level while browsing, 0..1
+    // (tube_extra_dim_percent()): black over everything the frame draws,
+    // except where text must stay readable (sign-in codes, typing).
+    void set_dim(float level)
+    {
+        dim_target_ = level;
+    }
     // The app's player closed and the interface is on screen again.
     void resume();
     // The picture a video was handed to the player with (Nav::play), "" when
@@ -314,6 +325,11 @@ class Frame final : private Nav
     std::vector<std::string> toast_log_; // the last few, for snapshots
     std::vector<std::string> toast_detail_log_; // ... and their second lines
 
+
+    // Screen dimming (set_dim): the level asked for and the one drawn, eased.
+    float dim_target_ = 0.0f;
+    tween::Spring dim_;
+    float dim_level() const;
 
     FrameStats stats_;
     std::array<float, 120> frame_times_{};
