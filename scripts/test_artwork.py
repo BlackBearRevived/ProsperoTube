@@ -29,6 +29,7 @@ def main():
 #include <fstream>
 #include <iterator>
 #include <filesystem>
+#include "tube_picture_check.h"
 extern "C" {
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
@@ -142,7 +143,12 @@ int main(int argc,char** argv) {
     complete(1,200,webp.data(),webp.size(),context);
     assert(S().by_key[key].failed && S().in_flight==0 && closed==before_close+1);
     assert(!std::filesystem::exists(S().by_key[key].file));
-    puts("PASS: shipping WebP sniff/cache reload, lossless/lossy alpha, scaling, PNG/JPEG, malformed input and cache-write failure");
+    /* #5: an answer cut short is neither cached nor decoded. */
+    fail_write=false;
+    assert(evo_provider_art_request("youtube","https://i.ytimg.com/cut-short",key,sizeof key)==0);
+    complete(1,200,webp.data(),webp.size()-10,context);
+    assert(S().by_key[key].failed && S().by_key[key].file.empty());
+    puts("PASS: shipping WebP sniff/cache reload, lossless/lossy alpha, scaling, PNG/JPEG, malformed input and cache-write failure, cut-short answers");
 }
 '''
     with tempfile.TemporaryDirectory(prefix='prosperotube-art-') as directory:
@@ -167,7 +173,7 @@ int main(int argc,char** argv) {
         cpp=temp/'test.cpp';cpp.write_text(preamble+state+decoder+'\n#define fwrite artwork_write\n#define fclose artwork_close\n'+download+'\n#undef fwrite\n#undef fclose\n'+request+test)
         flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','--libs','libavformat','libavcodec','libswscale','libavutil'],text=True))
         binary=temp/'test'
-        subprocess.run([*shlex.split(os.environ.get('CXX','c++')),'-std=c++20','-g','-O1','-fsanitize=address,undefined','-fno-omit-frame-pointer',str(cpp),*flags,'-o',str(binary)],check=True)
+        subprocess.run([*shlex.split(os.environ.get('CXX','c++')),'-std=c++20','-g','-O1','-fsanitize=address,undefined','-fno-omit-frame-pointer','-I'+str(ROOT/'native'),str(cpp),*flags,'-o',str(binary)],check=True)
         subprocess.run([str(binary),str(temp)],check=True)
 
 if __name__=='__main__': main()

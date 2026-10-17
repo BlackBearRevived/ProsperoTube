@@ -161,6 +161,18 @@ V3, preserved at `native/licenses/Unicode-3.0.txt` and copied into native assets
   Regular and SemiBold and Montserrat Medium (SIL Open Font License 1.1) and
   DejaVu Sans Mono (Bitstream Vera and DejaVu licences). Their licence texts
   ship under `assets/prosperotube-notices`.
+* Noto Sans Devanagari Regular 2.006 (`native/fonts/NotoSansDevanagari-Regular.ttf`,
+  Copyright 2022 The Noto Project Authors, SIL Open Font License 1.1, licence
+  text `native/fonts/NotoSansDevanagari-OFL.txt`, shipped as
+  `assets/prosperotube-notices/NotoSansDevanagari-OFL.txt`). The unhinted TTF of
+  the release archive `NotoSansDevanagari-v2.006.zip` from
+  github.com/notofonts/devanagari/releases (archive SHA-256
+  `4c582c103f0a42836338df07148b23a0aa080cce8393ddc4364af87eb22ebd85`, font
+  SHA-256 `216921eded5a97435fa0638deca66496bf51f52fa3467f566deb9938c25a71de`,
+  185,012 bytes), unmodified. Both interfaces use it for Devanagari, which no
+  console font covers; EVO's DejaVu Sans serves Hebrew in Afterglow as well.
+  The classic browser joins Arabic and orders right-to-left text with the GNU
+  FriBidi already linked for the text engine.
 * The Afterglow interface's sounds (`native/afterglow/sound/recordings`) are
   original procedural synthesis by this project, Copyright (C) 2026
   BlackBearReloaded, GPL-3.0-or-later. They contain no recordings, samples,

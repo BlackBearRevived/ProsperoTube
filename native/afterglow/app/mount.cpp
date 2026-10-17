@@ -8,6 +8,7 @@
 // Console only: nothing here is compiled for the host.
 
 #include "afterglow/app/mount.hpp"
+#include "afterglow/app/kit_text.hpp"
 #include "afterglow/app/physical_keyboard.hpp"
 
 #include "afterglow/app/afterglow.h"
@@ -206,6 +207,50 @@ std::string font_file(Platform &platform, const char *name)
     return written ? path : std::string();
 }
 
+// The text engine's fonts (#4): the interface's four faces, the faces the app carries for scripts
+// the console has no font for (afterglow/text_setup.hpp), then the console's own folder.
+TextSetup app_text_setup(Platform &platform, int height)
+{
+    TextSetup setup;
+    setup.regular = font_file(platform, "afterglow-inter-regular.ttf");
+    setup.semibold = font_file(platform, "afterglow-inter-semibold.ttf");
+    setup.display = font_file(platform, "afterglow-montserrat-medium.ttf");
+    setup.mono = font_file(platform, "afterglow-dejavu-sans-mono.ttf");
+    for (const CarriedFace &carried : kCarriedFaces)
+    {
+        const std::string path = font_file(platform, carried.asset);
+        if (!path.empty())
+            setup.faces.push_back({path, 0, tube::text::FaceRole::other, false, 0});
+        else
+            platform.log((std::string("text: ") + carried.asset + " is not in the bundle: no face for " + carried.scripts).c_str());
+    }
+    setup.font_dirs = tube::text::system_font_folders();
+    setup.language = tube_i18n_language();
+    setup.pixel_scale = static_cast<float>(height) / gfx::kVirtualHeight;
+    setup.page_size = 1024;
+    setup.max_pages = 4;
+    return setup;
+}
+
+// The classic interface (#4): EVO's kit screens over the classic browser (the player's controls,
+// the caption and option lists, dialogs, toasts) draw with the same four fonts, and without the
+// engine their baked faces draw every letter they lack as '?'. Whoever runs the frame drives the
+// installed engine: the interface's mounts while Afterglow is on, these two calls otherwise.
+struct KitText
+{
+    AppPlatform platform;
+    std::unique_ptr<TextEngine> text;
+    bool tried = false;
+    unsigned frame = ~0u;
+};
+KitText *g_kit_text = nullptr;
+
+void kit_text_release()
+{
+    if (g_kit_text != nullptr)
+        g_kit_text->text.reset();
+}
+
 struct Mount
 {
     AppPlatform platform;
@@ -248,18 +293,9 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
     const TubeUiPrefs *prefs = tube_ui_prefs();
     if (!m.frame)
     {
-        TextSetup setup;
-        setup.regular = font_file(m.platform, "afterglow-inter-regular.ttf");
-        setup.semibold = font_file(m.platform, "afterglow-inter-semibold.ttf");
-        setup.display = font_file(m.platform, "afterglow-montserrat-medium.ttf");
-        setup.mono = font_file(m.platform, "afterglow-dejavu-sans-mono.ttf");
-        setup.font_dirs = tube::text::system_font_folders();
-        setup.language = tube_i18n_language();
-        setup.pixel_scale = static_cast<float>(height) / gfx::kVirtualHeight;
-        setup.page_size = 1024;
-        setup.max_pages = 4;
+        kit_text_release(); // the classic screens' engine, when they had one: the interface's takes over
         std::string why;
-        m.text = TextEngine::create(m.platform, setup, &why);
+        m.text = TextEngine::create(m.platform, app_text_setup(m.platform, height), &why);
         if (m.text)
             m.text->bind(fonts);
         else
@@ -358,6 +394,41 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
     batch.draw(m.ui, viewport, width, height);
     m.shown = true;
     return true;
+}
+
+void kit_text_begin(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, int height, unsigned frame)
+{
+    if (tube_afterglow_enabled())
+        return; // the interface's mounts run the engine's frames
+    if (g_kit_text == nullptr)
+        g_kit_text = new KitText();
+    KitText &k = *g_kit_text;
+    k.platform.set_batch(&batch);
+    if (gfx::Font::shaper == nullptr)
+    {
+        if (!k.text && !k.tried)
+        {
+            k.tried = true;
+            std::string why;
+            k.text = TextEngine::create(k.platform, app_text_setup(k.platform, height), &why);
+            if (!k.text)
+                evo_boot_log("classic: the text engine did not start (%s); the kit's baked fonts draw", why.c_str());
+        }
+        if (!k.text)
+            return;
+        k.text->bind(fonts); // also after the interface's engine went away with the interface
+    }
+    if (k.frame != frame)
+    {
+        k.frame = frame;
+        static_cast<TextEngine *>(gfx::Font::shaper)->begin_frame();
+    }
+}
+
+void kit_text_end()
+{
+    if (!tube_afterglow_enabled() && gfx::Font::shaper != nullptr)
+        static_cast<TextEngine *>(gfx::Font::shaper)->end_frame();
 }
 
 } // namespace afterglow

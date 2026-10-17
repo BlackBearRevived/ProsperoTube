@@ -4,6 +4,8 @@
 
 #include "afterglow/images.hpp"
 
+#include "tube_picture_check.h"
+
 // A private copy of the decoder, JPEG and PNG only: EVO's own copies are private to their files too.
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
@@ -441,8 +443,10 @@ void ImageCache::pump(float dt)
         Decoded decoded;
         const bool ambient = next->size == PictureSize::ambient;
         const int longest = ambient ? 256 : longest_side(next->size);
-        bool read = decode_picture(next->bytes, longest, &decoded);
-        if (!read)
+        // Bytes cut short decode into a picture whose missing part is old memory: given up instead (#5).
+        const bool whole = tube_picture_complete(next->bytes.data(), next->bytes.size()) != 0;
+        bool read = whole && decode_picture(next->bytes, longest, &decoded);
+        if (!read && whole)
         {
             // No JPEG and no PNG: the platform's decoder has the formats this one lacks (WebP).
             std::vector<std::uint8_t> pixels;
