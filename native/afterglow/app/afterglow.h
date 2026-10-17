@@ -27,9 +27,11 @@ int tube_afterglow_shown(void);
 void tube_afterglow_keyboard_poll(int browser_active);
 void tube_afterglow_keyboard_close(void);
 void tube_afterglow_input(uint32_t pressed, uint32_t held);
-/* 1 = a video was chosen: its row, title, whether it is live and where to
- * resume. The caller hands them to the player the classic browser uses. */
-int tube_afterglow_take_play(char *item, size_t item_size, char *title, size_t title_size, int *is_live, long long *resume_sec);
+/* 1 = a video was chosen: its row, title, whether it is live, where to resume
+ * and the list it was chosen from (playlist "" for none). The caller hands
+ * them to the player the classic browser uses. */
+int tube_afterglow_take_play(char *item, size_t item_size, char *title, size_t title_size, int *is_live, long long *resume_sec,
+                             char *playlist, size_t playlist_size, int *playlist_index, unsigned *playlist_scope);
 /* How the start of that video stands, told by the provider screen every frame
  * it draws: pending = it is being resolved or its stream is being opened;
  * cancellable = Circle can still call it back (the stream is not yet being

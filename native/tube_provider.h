@@ -61,6 +61,10 @@ int tube_row_fact_at(const char *row, int index, const char **name, const char *
 /* The profile that is browsing: its id ("guest" or an account profile's), the
  * name the service gave it ("" until the profiles were listed with it
  * selected), and whether a YouTube account is signed in on it. */
+/* #8: a media address described for the log without the address ("scheme=https host=service kind=dash
+ * length=96"); 1 when it is an http(s) address the player can open. The note logs a start or a failure. */
+int tube_media_url_describe(const char *url, char *out, size_t size);
+void tube_media_open_note(const char *stage, const char *url, int rc);
 const char *tube_browse_profile(void);
 const char *tube_browse_profile_name(void);
 int tube_browse_profile_account(void);

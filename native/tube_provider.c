@@ -201,6 +201,7 @@ static int valid_speed(double speed) {
 static void save(void);
 static int g_sponsor, g_autoplay, g_finished, g_ask_stream;
 static int g_playback_mode;
+static int g_playback_mode_chosen; /* the profile picked a mode; otherwise the next video plays (#12) */
 static struct { int state,same_playlist; unsigned serial,scope,selection; char id[12],next[12],channel[25],channel_name[256]; PlaylistContext next_context; } g_recommendation={.state=-1};
 static struct {
     int state,index,target,total; /* 0=request pending, 1=ready, 2=next group window */
@@ -2255,6 +2256,7 @@ static void save(void) {
     tube_sb_save(&g_sb, root);
     cJSON_AddBoolToObject(root, "autoplay", g_autoplay);
     cJSON_AddNumberToObject(root,"playback_mode",g_playback_mode);
+    cJSON_AddBoolToObject(root,"playback_mode_chosen",g_playback_mode_chosen);
     cJSON_AddBoolToObject(root,"queue_respects_playback_mode",g_queue_respects_mode);
     cJSON_AddBoolToObject(root, "ask_stream", g_ask_stream);
     cJSON_AddNumberToObject(root, "history_state", g_history_state);
@@ -2595,6 +2597,9 @@ static int init_store(void) {
     g_autoplay = boolean(root, "autoplay");
     g_playback_mode=settings_integer(root,"playback_mode",0,6,g_autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE);
     if (!playback_mode_valid(g_playback_mode)) g_playback_mode=g_autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE;
+    /* Until a mode is picked the next video plays, as in SmartTube; 1.000.000 saved "Stop at end" unasked (#12). */
+    g_playback_mode_chosen=boolean(root,"playback_mode_chosen");
+    if (!g_playback_mode_chosen) g_playback_mode=TUBE_MODE_ALL;
     g_autoplay=playback_mode_continues(g_playback_mode);
     g_queue_respects_mode=boolean(root,"queue_respects_playback_mode");
     g_ask_stream = boolean(root, "ask_stream");
@@ -3935,6 +3940,33 @@ int tube_resolve_unavailable(const char *id) {
  * filter: the same request continues as the plain video search, and later
  * searches skip the attempt until an option changes. */
 void evo_boot_log(const char *format, ...) __attribute__((weak));
+/* #8: what a media address is, for the log, never the address itself (it is signed): its scheme,
+ * whose host it names, the kind of stream and its length. 1 when the player can open it (http/https). */
+int tube_media_url_describe(const char *url, char *out, size_t size) {
+    if (!out || !size) return 0;
+    const char *text = url ? url : "";
+    const char *mark = strstr(text, "://");
+    char scheme[12] = "none";
+    const size_t length = mark ? (size_t)(mark - text) : 0;
+    if (mark && length && length < sizeof scheme && strspn(text, "abcdefghijklmnopqrstuvwxyz0123456789+-.") == length) {
+        memcpy(scheme, text, length); scheme[length] = 0;
+    } else if (mark) copy(scheme, sizeof scheme, "unknown");
+    else if (strchr(text, ':')) copy(scheme, sizeof scheme, "nonurl");   /* "evo://..." has a mark; "account:..." has none */
+    const int web = !strcmp(scheme, "http") || !strcmp(scheme, "https");
+    const char *host = !web ? "none" : companion_url(text) ? "service" : "other";
+    if (web && strcmp(host, "service")) {
+        const char *name = mark + 3; const size_t n = strcspn(name, "/:?#@");
+        if ((n >= 15 && !strncmp(name + n - 15, "googlevideo.com", 15)) || (n == 9 && !strncmp(name, "127.0.0.1", 9))) host = n == 9 ? "loopback" : "youtube";
+    }
+    const size_t path = strcspn(text, "?#");
+    const char *kind = path >= 4 && !strncmp(text + path - 4, ".mpd", 4) ? "dash" : path >= 5 && !strncmp(text + path - 5, ".m3u8", 5) ? "hls" : *text ? "file" : "empty";
+    snprintf(out, size, "scheme=%s host=%s kind=%s length=%zu", scheme, host, kind, strlen(text));
+    return web;
+}
+void tube_media_open_note(const char *stage, const char *url, int rc) {
+    char what[96]; tube_media_url_describe(url, what, sizeof what);
+    if (evo_boot_log) evo_boot_log("ProsperoTube media: %s %s rc=%d", stage ? stage : "open", what, rc);
+}
 /* What the search screen asked while a text was typed, for the log; NULL for anything else. */
 static const char *typed_search_kind(const Request *r) {
     if (r->kind == 16 && r->typed_suggest) return "suggestions";
@@ -7780,7 +7812,7 @@ int tube_queue_respects_playback_mode(void) { return g_queue_respects_mode; }
 int tube_set_playback_mode(int mode) {
     if (!playback_mode_valid(mode)) return 0;
     tube_playlist_eof_cancel(); tube_queue_retry_cancel();
-    g_playback_mode=mode; g_autoplay=playback_mode_continues(mode); save(); return 1;
+    g_playback_mode=mode; g_playback_mode_chosen=1; g_autoplay=playback_mode_continues(mode); save(); return 1;
 }
 
 static int sponsor_scope(void) {

@@ -161,6 +161,9 @@ void add_row(Page &page, const RawRow &row)
     video.overview = plain.overview;
     video.thumb = row.art_url;
     video.avatar = row.channel_art;
+    video.playlist = row.playback_playlist;
+    video.playlist_index = row.playback_index;
+    video.playlist_scope = row.playback_scope;
     video.duration_s = row.live ? 0 : static_cast<int>(std::clamp<long long>(row.duration_s, 0, 360000));
     if (row.resume_s > 0 && row.duration_s > 0)
         video.progress = std::clamp(static_cast<float>(row.resume_s) / static_cast<float>(row.duration_s), 0.0f, 1.0f);

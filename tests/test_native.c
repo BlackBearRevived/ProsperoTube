@@ -449,6 +449,8 @@ int main(void) {
     evo_stream_choice_t selected = {0};
     p->stream_chosen("abcdefghijk", &selected);
     p->list_catalog("settings:autoplay", 0, items_cb, NULL);
+    assert(!tube_autoplay_enabled()); /* #12: on by default */
+    p->list_catalog("settings:autoplay", 0, items_cb, NULL);
     assert(tube_autoplay_enabled());
     assert(!tube_playback_at_end(NAN, 8));
     assert(!tube_playback_at_end(8, INFINITY));

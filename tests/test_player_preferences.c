@@ -35,7 +35,7 @@ int main(void) {
     p->list_catalog("settings",pages+1,items_cb,NULL);assert(last_ok && !last_count && !last_more);
     p->list_catalog("settings:autoplay",0,items_cb,NULL);assert(last_ok && last_more);
     p->list_catalog("settings:autoplay",pages,items_cb,NULL);assert(last_ok && !last_more);
-    cJSON *menu_store=read_store();assert(cJSON_IsTrue(cJSON_GetObjectItem(menu_store,"autoplay")));cJSON_Delete(menu_store);
+    cJSON *menu_store=read_store();assert(cJSON_IsFalse(cJSON_GetObjectItem(menu_store,"autoplay"))); /* #12: on by default, the row switched it off */cJSON_Delete(menu_store);
     assert(tube_player_time_mode()==1);
     assert(!tube_player_set_time_mode(-1) && !tube_player_set_time_mode(3));
     p->list_catalog("settings:time-display",0,items_cb,NULL);assert(last_ok && last_count==3);

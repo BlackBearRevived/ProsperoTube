@@ -118,6 +118,8 @@ int main(void) {
     assert(tube_playlist_window_status(NULL)==-1); // same ID, distinct selection
     assert(tube_playlist_window_begin());result(window());
     p->list_catalog("settings:autoplay",0,items_cb,NULL);
+    assert(!tube_autoplay_enabled()); /* #12: on by default */
+    p->list_catalog("settings:autoplay",0,items_cb,NULL);
     assert(tube_autoplay_enabled());
     assert(!tube_finish_drained_and_next(100) && tube_playlist_eof_pending());
     assert(!tube_finish_drained_and_next(100) && pending_count==1);

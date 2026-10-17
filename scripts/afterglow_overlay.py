@@ -57,11 +57,13 @@ PAD = '''    // ProsperoTube Afterglow: while the interface of the kit is on scr
     // chose goes to the player the classic browser uses.
     if (!m_streamPick && tube_afterglow_shown()) {
         tube_afterglow_input(pressed, held);
-        char tube_item[EVO_PROVIDER_MAX_ITEM_ID], tube_title[EVO_PROVIDER_MAX_TITLE];
-        int tube_live = 0;
+        char tube_item[EVO_PROVIDER_MAX_ITEM_ID], tube_title[EVO_PROVIDER_MAX_TITLE], tube_list[101];
+        int tube_live = 0, tube_list_index = 0;
+        unsigned tube_list_scope = 0;
         long long tube_resume = 0;
-        if (tube_afterglow_take_play(tube_item, sizeof tube_item, tube_title, sizeof tube_title, &tube_live, &tube_resume)) {
-            evo_rmlui_provider_offer_selection(tube_item, tube_title, tube_live, tube_resume);
+        if (tube_afterglow_take_play(tube_item, sizeof tube_item, tube_title, sizeof tube_title, &tube_live, &tube_resume,
+                                     tube_list, sizeof tube_list, &tube_list_index, &tube_list_scope)) {
+            evo_rmlui_provider_offer_selection(tube_item, tube_title, tube_live, tube_resume, tube_list, tube_list_index, tube_list_scope);
             startSelected();
         }
         if (!tube_afterglow_take_exit()) return true;
@@ -71,7 +73,8 @@ PAD = '''    // ProsperoTube Afterglow: while the interface of the kit is on scr
 '''
 
 OFFER = '''/* ProsperoTube Afterglow: a video chosen in the interface of the kit, offered as the classic browser offers one. */
-extern "C" void evo_rmlui_provider_offer_selection(const char *item_id, const char *title, int is_live, long long resume_sec)
+extern "C" void evo_rmlui_provider_offer_selection(const char *item_id, const char *title, int is_live, long long resume_sec,
+                                                   const char *playlist, int playlist_index, unsigned playlist_scope)
 {
     std::memset(&g_selection, 0, sizeof(g_selection));
     std::snprintf(g_selection.provider_id, sizeof(g_selection.provider_id), "%s", "youtube");
@@ -79,6 +82,10 @@ extern "C" void evo_rmlui_provider_offer_selection(const char *item_id, const ch
     std::snprintf(g_selection.title, sizeof(g_selection.title), "%s", title ? title : "");
     g_selection.is_live = is_live;
     g_selection.resume_sec = resume_sec;
+    /* #12: the list it was chosen from, as a classic row carries it, so the next video continues there. */
+    std::snprintf(g_selection.playback_playlist, sizeof(g_selection.playback_playlist), "%s", playlist ? playlist : "");
+    g_selection.playback_index = playlist && *playlist ? playlist_index : 0;
+    g_selection.playback_scope = playlist && *playlist ? playlist_scope : 0u;
     g_selection_pending = true;
 }
 
@@ -251,7 +258,8 @@ def apply(root, work, replace, player):
                 OFFER + 'extern "C" int evo_rmlui_provider_take_selection(evo_provider_selection_t *out)\n{')
         replace(player + "ui_rml/include/evo_rmlui_provider.h", "int  evo_rmlui_provider_take_selection(evo_provider_selection_t *out);",
                 "int  evo_rmlui_provider_take_selection(evo_provider_selection_t *out);\n"
-                "void evo_rmlui_provider_offer_selection(const char *item_id, const char *title, int is_live, long long resume_sec);")
+                "void evo_rmlui_provider_offer_selection(const char *item_id, const char *title, int is_live, long long resume_sec,\n"
+                "                                        const char *playlist, int playlist_index, unsigned playlist_scope);")
 
     # ---- the pad ----
     host = player + "core/src/screens/ProviderHostScreen.cpp"
@@ -305,6 +313,26 @@ BUSY = '''    /* ProsperoTube Afterglow: how the start of a chosen video stands,
 '''
 
 
+# #8: every YouTube start and every failed open is logged by what the address is (scheme, host kind,
+# stream kind, length; tube_media_url_describe), never by the signed address itself, in both interfaces.
+START_NOTE = '''    snprintf(evo_stream_headers, sizeof evo_stream_headers, "%s", c.headers);
+    if (src.provider == "youtube") tube_media_open_note(tube_afterglow_shown() ? "start afterglow" : "start classic", c.url, 0);
+'''
+OPEN_NOTE = '''    if (open_rc < 0) {
+        if (source.provider == "youtube") tube_media_open_note("open failed", filePath.c_str(), open_rc);
+'''
+
+
+def media_notes(work, replace, player):
+    host = player + "core/src/screens/ProviderHostScreen.cpp"
+    if "tube_media_open_note" not in (work / host).read_text(encoding="utf-8"):
+        replace(host, '    snprintf(evo_stream_headers, sizeof evo_stream_headers, "%s", c.headers);\n', START_NOTE)
+    controller = player + "core/src/services/PlaybackController.cpp"
+    if "tube_media_open_note" not in (work / controller).read_text(encoding="utf-8"):
+        replace(controller, "    int open_rc = evo_stream_io_open(filePath.c_str(), &play_fmt, &io_cfg, &m_streamIo);\n    if (open_rc < 0) {\n",
+                "    int open_rc = evo_stream_io_open(filePath.c_str(), &play_fmt, &io_cfg, &m_streamIo);\n" + OPEN_NOTE)
+
+
 def start_hooks(work, replace, player):
     host = player + "core/src/screens/ProviderHostScreen.cpp"
     if "tube_afterglow_take_cancel" not in (work / host).read_text(encoding="utf-8"):
@@ -312,6 +340,7 @@ def start_hooks(work, replace, player):
                 "            startSelected();\n        }\n" + CANCEL + "        if (!tube_afterglow_take_exit()) return true;\n")
         replace(host, "    if (!m_opened) return;\n    const bool kit_drew = evo_rmlui_provider_render(framebuffer, width, height) != 0;\n",
                 "    if (!m_opened) return;\n" + BUSY + "    const bool kit_drew = evo_rmlui_provider_render(framebuffer, width, height) != 0;\n")
+    media_notes(work, replace, player)
     screen = player + "ui_rml/src/evo_rmlui_provider.cpp"
     if "tube_afterglow_status" not in (work / screen).read_text(encoding="utf-8"):
         replace(screen, '#include "evo_hui.h"\n', '#include "evo_hui.h"\n#include "tube_afterglow.h"\n')
