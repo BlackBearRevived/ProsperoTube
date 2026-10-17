@@ -432,15 +432,24 @@ extern "C" void tube_afterglow_input(uint32_t pressed, uint32_t held)
     down_before = direction_of(held);
 }
 
-extern "C" int tube_afterglow_take_play(char *item, size_t item_size, char *title, size_t title_size, int *is_live, long long *resume_sec)
+extern "C" int tube_afterglow_take_play(char *item, size_t item_size, char *title, size_t title_size, int *is_live, long long *resume_sec,
+                                        char *playlist, size_t playlist_size, int *playlist_index, unsigned *playlist_scope)
 {
     if (g_mount == nullptr || !g_mount->play_pending)
         return 0;
     g_mount->play_pending = false;
     const afterglow::model::Video &video = g_mount->play;
     std::snprintf(item, item_size, "%s", video.id.c_str());
+    // The list the video was chosen from, as the classic browser's row hands it over: the next video continues there (#12).
+    if (playlist != nullptr && playlist_size != 0)
+        std::snprintf(playlist, playlist_size, "%s", video.playlist.size() < playlist_size ? video.playlist.c_str() : "");
+    if (playlist_index != nullptr)
+        *playlist_index = video.playlist.empty() ? 0 : video.playlist_index;
+    if (playlist_scope != nullptr)
+        *playlist_scope = video.playlist.empty() ? 0u : video.playlist_scope;
     // #8: which row went to the player, by its form only, for the log.
-    evo_boot_log("afterglow: video handed to the player (%s row)", afterglow::is_video_id(video.id) ? "video" : "other");
+    evo_boot_log("afterglow: video handed to the player (%s row, %s list)", afterglow::is_video_id(video.id) ? "video" : "other",
+                 video.playlist.empty() ? "no" : "a");
     std::snprintf(title, title_size, "%s", video.title.c_str());
     if (is_live != nullptr)
         *is_live = (video.badges & afterglow::model::kBadgeLive) != 0 ? 1 : 0;

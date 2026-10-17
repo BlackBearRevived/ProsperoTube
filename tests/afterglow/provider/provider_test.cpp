@@ -436,6 +436,30 @@ int main()
         assert(source.catalog(std::string(400, 'x'), 0, [](Page &&) {}) == 0); // an id the provider cannot take
         assert(!source.play(model::Video{}));                                  // no player was given
 
+        // #12: a video carries the list it was listed in to the player, as the classic browser's row does,
+        // so the next video continues in that playlist instead of waiting for suggestions alone.
+        const char *listed =
+            "{\"state\":\"done\",\"result\":{\"api_version\":1,\"kind\":\"catalog\",\"items\":["
+            "{\"id\":\"ddddddddd01\",\"title\":\"Part one\",\"subtitle\":\"Orbitwell\",\"duration_sec\":300,"
+            "\"playback_context\":{\"playlist\":\"PLaaaaaaaaaaaaaaaa\",\"index\":0}},"
+            "{\"id\":\"ddddddddd02\",\"title\":\"Part two\",\"subtitle\":\"Orbitwell\",\"duration_sec\":300,"
+            "\"playback_context\":{\"playlist\":\"PLaaaaaaaaaaaaaaaa\",\"index\":1}}"
+            "],\"has_more\":false,\"cursor\":\"\"}}";
+        const Page *series = &data.catalog("section:sports");
+        for (int i = 0; i < 12 && series->load == model::Load::loading; ++i)
+        {
+            data.pump();
+            serve(listed);
+            series = &data.catalog("section:sports");
+        }
+        assert(series->load == model::Load::ready && series->videos.size() == 2);
+        const model::Video &part_two = series->videos[1];
+        assert(part_two.playlist == "PLaaaaaaaaaaaaaaaa" && part_two.playlist_index == 1 && part_two.playlist_scope != 0);
+        model::Video handed;
+        source.set_player([&](const model::Video &video) { handed = video; return true; });
+        assert(data.play(part_two) && handed.id == "ddddddddd02" && handed.playlist == "PLaaaaaaaaaaaaaaaa" && handed.playlist_index == 1);
+        source.set_player(nullptr);
+
         // A typed answer: the row that asks for a text is listed (which arms the provider's prompt), the
         // text is handed to that prompt, and the catalog the provider names next is the answer.
         const auto typed = [&](const char *row, const char *text)

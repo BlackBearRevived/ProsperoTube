@@ -183,6 +183,9 @@ void ProviderSource::answered(int ok, const evo_provider_item_t *items, int coun
             row.live = item.is_live != 0;
             row.played = item.played != 0;
             row.interface_text = item.tube_interface != 0;
+            row.playback_playlist = item.playback_playlist;
+            row.playback_index = item.playback_index;
+            row.playback_scope = item.playback_scope;
             const char *name = nullptr;
             const char *value = nullptr;
             for (int k = 0; tube_row_fact_at(item.id, k, &name, &value); ++k)

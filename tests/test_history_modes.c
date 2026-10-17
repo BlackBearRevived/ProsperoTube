@@ -66,6 +66,7 @@ int main(void) {
     SEPARATE_SETTINGS();
     assert(!p->set_source("http://127.0.0.1:8765#123456"));
     show("library:profile:fixture");
+    assert(tube_set_playback_mode(TUBE_MODE_PAUSE)); /* #12: the default plays the next video; these steps are about stopping at the end */
     p->search("fixture",0,items_cb,NULL);reply(0,1,200,"{\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\"}");
     poll_job("{\"state\":\"done\",\"result\":{\"items\":[{\"id\":\"abcdefghijk\",\"title\":\"First\",\"channel_id\":\"UCaaaaaaaaaaaaaaaaaaaaaa\",\"duration_sec\":100},{\"id\":\"bcdefghijkl\",\"title\":\"Second\",\"duration_sec\":100}],\"has_more\":false}}");
     assert(last_count==2 && !strcmp(history_title(),"History: automatic"));

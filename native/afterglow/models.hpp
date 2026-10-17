@@ -57,6 +57,10 @@ struct Video
     unsigned badges = 0;    // Badge bits
     int published_days = -1; // whole days since it was published (0: today), -1 when unknown
     int at = -1;            // its place in Page::rows: the row keeps every other fact
+    // The list it was chosen from, handed to the player so that the next video continues there (#12).
+    std::string playlist;   // "PL...", "channel:UC...", "group:...", "" for none
+    int playlist_index = 0;
+    unsigned playlist_scope = 0;
 };
 
 struct Channel

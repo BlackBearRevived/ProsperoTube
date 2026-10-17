@@ -2,9 +2,26 @@
 #define main existing_provider_regression
 #include "test_native.c"
 #undef main
+/* #12: a profile that never chose an end-of-video mode plays the next video (SmartTube's
+ * default), including the stores 1.000.000 wrote with "Stop at end"; a chosen mode stays. */
+static void default_mode_continues(const evo_provider_t *p) {
+    const char *stores[]={
+        "{\"version\":2,\"source\":\"http://127.0.0.1:8765\",\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\",\"records\":[]}",
+        "{\"version\":2,\"source\":\"http://127.0.0.1:8765\",\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\",\"records\":[],"
+        "\"autoplay\":false,\"playback_mode\":0,\"profile_settings\":[{\"profile\":\"guest\",\"autoplay\":false,\"playback_mode\":0}]}"};
+    for(int i=0;i<2;++i) {
+        cJSON *root=cJSON_Parse(stores[i]);write_store(root);cJSON_Delete(root);
+        assert(!p->init());
+        assert(tube_playback_mode()==TUBE_MODE_ALL && tube_autoplay_enabled());
+        p->shutdown();
+    }
+    assert(!p->init());assert(tube_set_playback_mode(TUBE_MODE_PAUSE));p->shutdown();
+    assert(!p->init());assert(tube_playback_mode()==TUBE_MODE_PAUSE && !tube_autoplay_enabled());p->shutdown();
+}
 int main(void) {
     char dir[]="/tmp/tube-playback-next-XXXXXX";
     assert(mkdtemp(dir) && !setenv("EVO_DATA_DIR_OVERRIDE",dir,1));
+    default_mode_continues(&evo_provider_youtube);
     cJSON *root=cJSON_Parse("{\"version\":2,\"source\":\"http://127.0.0.1:8765\",\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\",\"captions\":false,\"records\":[]}");
     write_store(root);cJSON_Delete(root);
     const evo_provider_t *p=&evo_provider_youtube;assert(!p->init());
@@ -54,6 +71,11 @@ int main(void) {
         assert(!tube_finish_drained_and_next(100) && !tube_take_next(&next) && !tube_playlist_eof_pending());
         assert(tube_take_completion_action()==TUBE_COMPLETION_PAUSE);
     }
+    /* #12: suggestions YouTube refuses (#11) end the video paused instead of waiting forever. */
+    p->stream_chosen("abcdefghijk",&choice);assert(!tube_finish_drained_and_next(100) && tube_playlist_eof_pending());
+    poll_job("{\"state\":\"failed\",\"error\":{\"code\":\"youtube_error\",\"message\":\"YouTube could not complete this operation\"}}");
+    assert(!tube_finish_drained_and_next(100) && !tube_take_next(&next) && !tube_playlist_eof_pending());
+    assert(tube_take_completion_action()==TUBE_COMPLETION_PAUSE);
     p->stream_chosen("abcdefghijk",&choice);assert(!tube_finish_drained_and_next(100));
     tube_playlist_eof_cancel();
     reply(0,0,401,"{\"error\":{\"message\":\"retired recommendation\"}}");

@@ -32,6 +32,10 @@ struct RawRow
     bool is_short = false;    // "is_short"
     bool played = false;      // "played"
     bool interface_text = false; // "interface": the provider wrote the row
+    // Where the row was listed (a playlist, a channel, a shelf): the next video continues from there (#12).
+    std::string playback_playlist; // "playback_playlist", "" for none
+    int playback_index = 0;
+    unsigned playback_scope = 0;
     // Facts, "" or empty where the provider has none.
     std::string views;       // "views": "1.2M views"
     std::string published;   // "published": "3 weeks ago"

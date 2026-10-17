@@ -38,6 +38,7 @@ int main(void) {
     char temporary[] = "/tmp/tube-sponsor-XXXXXX";
     assert(mkdtemp(temporary) && setenv("EVO_DATA_DIR_OVERRIDE", temporary, 1) == 0);
     provider = &evo_provider_youtube; assert(provider->init() == 0);
+    assert(tube_set_playback_mode(TUBE_MODE_PAUSE)); /* #12: the default plays the next video; these steps are about stopping at the end */
     assert(provider->set_source("http://127.0.0.1:8765#123456") == 0);
     provider->search("fixture", 0, items_cb, NULL);
     reply(0, 1, 200, "{\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\"}");

@@ -44,6 +44,7 @@ int main(void) {
     assert(mkdtemp(dir) && !setenv("EVO_DATA_DIR_OVERRIDE",dir,1));
     p=&evo_provider_youtube;assert(!p->init());
     SEPARATE_SETTINGS();
+    assert(tube_set_playback_mode(TUBE_MODE_PAUSE)); /* #12: the default plays the next video; these steps are about stopping at the end */
     /* Defaults reproduce the player without the module. */
     assert(tube_extra_volume()==100 && !tube_extra_subtitle_style_index() && tube_extra_subtitle_scale()==100 && tube_extra_speed_list()==1);
     assert(!tube_extra_loop_shorts() && tube_extra_remember_short() && tube_extra_exit_mode()==TUBE_EXIT_MODE_ASK);

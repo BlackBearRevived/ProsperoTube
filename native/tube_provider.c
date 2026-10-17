@@ -201,6 +201,7 @@ static int valid_speed(double speed) {
 static void save(void);
 static int g_sponsor, g_autoplay, g_finished, g_ask_stream;
 static int g_playback_mode;
+static int g_playback_mode_chosen; /* the profile picked a mode; otherwise the next video plays (#12) */
 static struct { int state,same_playlist; unsigned serial,scope,selection; char id[12],next[12],channel[25],channel_name[256]; PlaylistContext next_context; } g_recommendation={.state=-1};
 static struct {
     int state,index,target,total; /* 0=request pending, 1=ready, 2=next group window */
@@ -2255,6 +2256,7 @@ static void save(void) {
     tube_sb_save(&g_sb, root);
     cJSON_AddBoolToObject(root, "autoplay", g_autoplay);
     cJSON_AddNumberToObject(root,"playback_mode",g_playback_mode);
+    cJSON_AddBoolToObject(root,"playback_mode_chosen",g_playback_mode_chosen);
     cJSON_AddBoolToObject(root,"queue_respects_playback_mode",g_queue_respects_mode);
     cJSON_AddBoolToObject(root, "ask_stream", g_ask_stream);
     cJSON_AddNumberToObject(root, "history_state", g_history_state);
@@ -2595,6 +2597,9 @@ static int init_store(void) {
     g_autoplay = boolean(root, "autoplay");
     g_playback_mode=settings_integer(root,"playback_mode",0,6,g_autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE);
     if (!playback_mode_valid(g_playback_mode)) g_playback_mode=g_autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE;
+    /* Until a mode is picked the next video plays, as in SmartTube; 1.000.000 saved "Stop at end" unasked (#12). */
+    g_playback_mode_chosen=boolean(root,"playback_mode_chosen");
+    if (!g_playback_mode_chosen) g_playback_mode=TUBE_MODE_ALL;
     g_autoplay=playback_mode_continues(g_playback_mode);
     g_queue_respects_mode=boolean(root,"queue_respects_playback_mode");
     g_ask_stream = boolean(root, "ask_stream");
@@ -7807,7 +7812,7 @@ int tube_queue_respects_playback_mode(void) { return g_queue_respects_mode; }
 int tube_set_playback_mode(int mode) {
     if (!playback_mode_valid(mode)) return 0;
     tube_playlist_eof_cancel(); tube_queue_retry_cancel();
-    g_playback_mode=mode; g_autoplay=playback_mode_continues(mode); save(); return 1;
+    g_playback_mode=mode; g_playback_mode_chosen=1; g_autoplay=playback_mode_continues(mode); save(); return 1;
 }
 
 static int sponsor_scope(void) {

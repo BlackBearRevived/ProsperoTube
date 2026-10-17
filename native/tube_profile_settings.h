@@ -5,7 +5,7 @@
 typedef struct {
     int height, max_fps, codec, captions, auto_captions, sponsor, autoplay, ask_stream, player_chat_mode, sleep_minutes, history_state, search_history, paid_notifications, dearrow_titles, dearrow_thumbnails;
     int speed, last_speed, speed_mode;
-    int playback_mode;
+    int playback_mode, playback_mode_chosen;
     int queue_respects_mode;
     char language[16], audio_language[16], boot_section[24];
     int search_cards, channel_sort;
@@ -21,6 +21,7 @@ static struct { char profile[33]; ProfileSettings value; } g_profile_settings[SE
 static int g_profile_settings_count;
 static ProfileSettings profile_settings_defaults(void) {
     ProfileSettings p = {0}; p.height = g_height; p.captions = p.search_history = p.section_playlist = 1;
+    p.playback_mode = TUBE_MODE_ALL; p.autoplay = 1; /* the next video plays until a mode is picked (#12) */
     tube_player_extra_defaults(&p.extra); tube_ui_defaults(&p.ui);
     p.speed = p.last_speed = 100; p.speed_mode = 1;
     sections_default(p.section_order);
@@ -42,7 +43,7 @@ static ProfileSettings profile_settings_capture(void) {
     p.auto_captions = g_auto_captions;
     p.sponsor = g_sponsor;
     p.autoplay = g_autoplay;
-    p.playback_mode=g_playback_mode;
+    p.playback_mode=g_playback_mode; p.playback_mode_chosen=g_playback_mode_chosen;
     p.queue_respects_mode=g_queue_respects_mode;
     p.ask_stream = g_ask_stream;
     p.player_chat_mode = g_player_chat_mode;
@@ -67,7 +68,7 @@ static void profile_settings_apply(const ProfileSettings *p) {
     g_auto_captions = p->auto_captions;
     g_sponsor = p->sponsor;
     g_autoplay = p->autoplay;
-    g_playback_mode=p->playback_mode; g_autoplay=playback_mode_continues(g_playback_mode);
+    g_playback_mode=p->playback_mode; g_playback_mode_chosen=p->playback_mode_chosen; g_autoplay=playback_mode_continues(g_playback_mode);
     g_queue_respects_mode=p->queue_respects_mode;
     g_ask_stream = p->ask_stream;
     g_player_chat_mode = p->player_chat_mode;
@@ -195,6 +196,8 @@ static void profile_settings_read(ProfileSettings *p, const cJSON *root) {
     if (cJSON_IsBool(cJSON_GetObjectItemCaseSensitive(root,"autoplay"))) p->autoplay = boolean(root,"autoplay");
     p->playback_mode=settings_integer(root,"playback_mode",0,6,p->autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE);
     if (!playback_mode_valid(p->playback_mode)) p->playback_mode=p->autoplay?TUBE_MODE_ALL:TUBE_MODE_PAUSE;
+    p->playback_mode_chosen=boolean(root,"playback_mode_chosen");
+    if (!p->playback_mode_chosen) p->playback_mode=TUBE_MODE_ALL; /* 1.000.000 saved "Stop at end" unasked (#12) */
     p->autoplay=playback_mode_continues(p->playback_mode);
     p->queue_respects_mode=boolean(root,"queue_respects_playback_mode");
     if (cJSON_IsBool(cJSON_GetObjectItemCaseSensitive(root,"ask_stream"))) p->ask_stream = boolean(root,"ask_stream");
@@ -275,6 +278,7 @@ static void profile_settings_write(cJSON *root) {
         cJSON_AddBoolToObject(row,"sponsorblock",p->sponsor);
         cJSON_AddBoolToObject(row,"autoplay",p->autoplay);
         cJSON_AddNumberToObject(row,"playback_mode",p->playback_mode);
+        cJSON_AddBoolToObject(row,"playback_mode_chosen",p->playback_mode_chosen);
         cJSON_AddBoolToObject(row,"queue_respects_playback_mode",p->queue_respects_mode);
         cJSON_AddBoolToObject(row,"ask_stream",p->ask_stream);
         cJSON_AddNumberToObject(row,"player_chat_mode",p->player_chat_mode);
