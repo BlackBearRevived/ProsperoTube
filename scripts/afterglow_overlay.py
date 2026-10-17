@@ -305,6 +305,26 @@ BUSY = '''    /* ProsperoTube Afterglow: how the start of a chosen video stands,
 '''
 
 
+# #8: every YouTube start and every failed open is logged by what the address is (scheme, host kind,
+# stream kind, length; tube_media_url_describe), never by the signed address itself, in both interfaces.
+START_NOTE = '''    snprintf(evo_stream_headers, sizeof evo_stream_headers, "%s", c.headers);
+    if (src.provider == "youtube") tube_media_open_note(tube_afterglow_shown() ? "start afterglow" : "start classic", c.url, 0);
+'''
+OPEN_NOTE = '''    if (open_rc < 0) {
+        if (source.provider == "youtube") tube_media_open_note("open failed", filePath.c_str(), open_rc);
+'''
+
+
+def media_notes(work, replace, player):
+    host = player + "core/src/screens/ProviderHostScreen.cpp"
+    if "tube_media_open_note" not in (work / host).read_text(encoding="utf-8"):
+        replace(host, '    snprintf(evo_stream_headers, sizeof evo_stream_headers, "%s", c.headers);\n', START_NOTE)
+    controller = player + "core/src/services/PlaybackController.cpp"
+    if "tube_media_open_note" not in (work / controller).read_text(encoding="utf-8"):
+        replace(controller, "    int open_rc = evo_stream_io_open(filePath.c_str(), &play_fmt, &io_cfg, &m_streamIo);\n    if (open_rc < 0) {\n",
+                "    int open_rc = evo_stream_io_open(filePath.c_str(), &play_fmt, &io_cfg, &m_streamIo);\n" + OPEN_NOTE)
+
+
 def start_hooks(work, replace, player):
     host = player + "core/src/screens/ProviderHostScreen.cpp"
     if "tube_afterglow_take_cancel" not in (work / host).read_text(encoding="utf-8"):
@@ -312,6 +332,7 @@ def start_hooks(work, replace, player):
                 "            startSelected();\n        }\n" + CANCEL + "        if (!tube_afterglow_take_exit()) return true;\n")
         replace(host, "    if (!m_opened) return;\n    const bool kit_drew = evo_rmlui_provider_render(framebuffer, width, height) != 0;\n",
                 "    if (!m_opened) return;\n" + BUSY + "    const bool kit_drew = evo_rmlui_provider_render(framebuffer, width, height) != 0;\n")
+    media_notes(work, replace, player)
     screen = player + "ui_rml/src/evo_rmlui_provider.cpp"
     if "tube_afterglow_status" not in (work / screen).read_text(encoding="utf-8"):
         replace(screen, '#include "evo_hui.h"\n', '#include "evo_hui.h"\n#include "tube_afterglow.h"\n')

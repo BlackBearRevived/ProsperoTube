@@ -27,4 +27,12 @@ for needed in ("tube_player_quality_select(e.streamIndex, playback->getPositionS
     assert needed in selection, needed
 # Afterglow groups them under Quality and Audio.
 assert "case KindAuto: case KindVideo: case KindTubeQuality: return KindVideo;\n    case KindTubeAudio: return KindAudio;" in picker
-print("PASS: generated quality and audio-track rows, reopen on selection, Afterglow groups")
+# #8: every YouTube start (first open, fallback choice, reopen through the provider) is logged with the
+# interface that handed it over and the address described by its form only, and so is a failed open.
+host = (player / "core/src/screens/ProviderHostScreen.cpp").read_text()
+controller = (player / "core/src/services/PlaybackController.cpp").read_text()
+launch = host[host.index("int launch_choice(int idx)"):host.index("g_start_running = true;", host.index("int launch_choice(int idx)"))]
+assert 'tube_media_open_note(tube_afterglow_shown() ? "start afterglow" : "start classic", c.url, 0);' in launch
+opened = controller[controller.index("int open_rc = evo_stream_io_open("):controller.index('toast("OPEN FAIL"')]
+assert 'if (source.provider == "youtube") tube_media_open_note("open failed", filePath.c_str(), open_rc);' in opened
+print("PASS: generated quality and audio-track rows, reopen on selection, Afterglow groups, start and open-failure notes")

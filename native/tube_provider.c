@@ -3935,6 +3935,33 @@ int tube_resolve_unavailable(const char *id) {
  * filter: the same request continues as the plain video search, and later
  * searches skip the attempt until an option changes. */
 void evo_boot_log(const char *format, ...) __attribute__((weak));
+/* #8: what a media address is, for the log, never the address itself (it is signed): its scheme,
+ * whose host it names, the kind of stream and its length. 1 when the player can open it (http/https). */
+int tube_media_url_describe(const char *url, char *out, size_t size) {
+    if (!out || !size) return 0;
+    const char *text = url ? url : "";
+    const char *mark = strstr(text, "://");
+    char scheme[12] = "none";
+    const size_t length = mark ? (size_t)(mark - text) : 0;
+    if (mark && length && length < sizeof scheme && strspn(text, "abcdefghijklmnopqrstuvwxyz0123456789+-.") == length) {
+        memcpy(scheme, text, length); scheme[length] = 0;
+    } else if (mark) copy(scheme, sizeof scheme, "unknown");
+    else if (strchr(text, ':')) copy(scheme, sizeof scheme, "nonurl");   /* "evo://..." has a mark; "account:..." has none */
+    const int web = !strcmp(scheme, "http") || !strcmp(scheme, "https");
+    const char *host = !web ? "none" : companion_url(text) ? "service" : "other";
+    if (web && strcmp(host, "service")) {
+        const char *name = mark + 3; const size_t n = strcspn(name, "/:?#@");
+        if ((n >= 15 && !strncmp(name + n - 15, "googlevideo.com", 15)) || (n == 9 && !strncmp(name, "127.0.0.1", 9))) host = n == 9 ? "loopback" : "youtube";
+    }
+    const size_t path = strcspn(text, "?#");
+    const char *kind = path >= 4 && !strncmp(text + path - 4, ".mpd", 4) ? "dash" : path >= 5 && !strncmp(text + path - 5, ".m3u8", 5) ? "hls" : *text ? "file" : "empty";
+    snprintf(out, size, "scheme=%s host=%s kind=%s length=%zu", scheme, host, kind, strlen(text));
+    return web;
+}
+void tube_media_open_note(const char *stage, const char *url, int rc) {
+    char what[96]; tube_media_url_describe(url, what, sizeof what);
+    if (evo_boot_log) evo_boot_log("ProsperoTube media: %s %s rc=%d", stage ? stage : "open", what, rc);
+}
 /* What the search screen asked while a text was typed, for the log; NULL for anything else. */
 static const char *typed_search_kind(const Request *r) {
     if (r->kind == 16 && r->typed_suggest) return "suggestions";

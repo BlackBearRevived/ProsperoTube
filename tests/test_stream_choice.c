@@ -98,6 +98,19 @@ int main(void) {
     resolve_video("en-US.4", NULL);
     p->stream_chosen("abcdefghijk", &listed[0]);
     assert(tube_player_quality_pinned() == -1 && tube_player_audio_playing() == 0);
+
+    /* #8: what reaches the player is logged by its form only. A resolved manifest is the service's http address;
+     * a provider row or a stored key ("evo://youtube/<id>") is not an address FFmpeg can open ("Protocol not found"). */
+    char what[96];
+    const int web = tube_media_url_describe(listed[0].url, what, sizeof what);
+    if (!web || strcmp(what, "scheme=http host=service kind=dash length=36")) fprintf(stderr, "described: %s\n", what);
+    assert(web && !strcmp(what, "scheme=http host=service kind=dash length=36"));
+    assert(!tube_media_url_describe("evo://youtube/abcdefghijk", what, sizeof what) && !strncmp(what, "scheme=evo host=none kind=file", 30));
+    assert(!tube_media_url_describe("account:menu:abcdefghijk", what, sizeof what) && !strncmp(what, "scheme=nonurl ", 14));
+    assert(tube_media_url_describe("https://rr1---sn-x.googlevideo.com/videoplayback?sig=SECRET&expire=1", what, sizeof what) &&
+           !strstr(what, "SECRET") && !strstr(what, "sn-x") && !strncmp(what, "scheme=https host=youtube kind=file", 35));
+    assert(!tube_media_url_describe("", what, sizeof what) && !strcmp(what, "scheme=none host=none kind=empty length=0"));
+    assert(!tube_media_url_describe(NULL, what, sizeof what));
     p->shutdown();
     puts("PASS: per-video qualities and audio tracks, reopen at the position with the stream chosen, Auto, nothing kept for the next video");
     return 0;

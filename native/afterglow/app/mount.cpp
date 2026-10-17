@@ -15,6 +15,7 @@
 #include "afterglow/app/picture_decode.hpp"
 #include "afterglow/app/play_start.hpp"
 #include "afterglow/frame.hpp"
+#include "afterglow/data_rows.hpp"
 #include "afterglow/app/update_prompt.hpp"
 #include "afterglow/sound/app/sound_app.hpp" // stage S
 #include "afterglow/text_engine.hpp"
@@ -438,6 +439,8 @@ extern "C" int tube_afterglow_take_play(char *item, size_t item_size, char *titl
     g_mount->play_pending = false;
     const afterglow::model::Video &video = g_mount->play;
     std::snprintf(item, item_size, "%s", video.id.c_str());
+    // #8: which row went to the player, by its form only, for the log.
+    evo_boot_log("afterglow: video handed to the player (%s row)", afterglow::is_video_id(video.id) ? "video" : "other");
     std::snprintf(title, title_size, "%s", video.title.c_str());
     if (is_live != nullptr)
         *is_live = (video.badges & afterglow::model::kBadgeLive) != 0 ? 1 : 0;
