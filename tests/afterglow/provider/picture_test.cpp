@@ -9,16 +9,24 @@
 // becomes a ready picture of its size and colour through the cache, exactly
 // as the JPEG does; a platform without that decoder gives the picture up
 // (what the first console session showed); a broken WebP and bytes that are
-// no WebP are refused.
+// no WebP are refused. Then a stress run (#5) over a folder of posters in
+// YouTube's shapes and formats, some answered cut short, late, in any order or
+// not at all, in every size class at once: every ready picture's texture is
+// alive and holds that address's own picture, and none cut short is ever drawn.
 
 #include "afterglow/app/picture_decode.hpp"
 #include "afterglow/images.hpp"
 
+#include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <filesystem>
 #include <map>
+#include <random>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -110,11 +118,147 @@ Picture settled(ImageCache &cache, TestPlatform &platform, const char *address, 
     return cache.get(address, size);
 }
 
+
+// The platform of the stress run: textures keep their pixels, a cancelled fetch is never answered (as
+// the app's platform drops it), and every release must name a live texture.
+class StressPlatform final : public Platform
+{
+  public:
+    struct Texture
+    {
+        int width;
+        int height;
+        std::vector<std::uint8_t> rgba;
+    };
+    std::map<std::uint32_t, Texture> live;
+    std::map<std::string, std::string> files;
+    std::uint32_t next = 1;
+
+    std::uint32_t create_texture(int width, int height, const std::uint8_t *rgba) override
+    {
+        assert(width > 0 && height > 0 && rgba != nullptr);
+        live[next] = Texture{width, height, std::vector<std::uint8_t>(rgba, rgba + static_cast<std::size_t>(width) * height * 4u)};
+        return next++;
+    }
+    void release_texture(std::uint32_t handle) override
+    {
+        assert(live.erase(handle) == 1 && "released a texture that is not alive");
+    }
+    unsigned fetch(const std::string &url, Fetched done) override
+    {
+        waiting_[++tickets_] = {url, std::move(done)};
+        return tickets_;
+    }
+    void cancel_fetch(unsigned ticket) override
+    {
+        waiting_.erase(ticket);
+    }
+    bool decode_picture(const std::string &bytes, int *width, int *height, std::vector<std::uint8_t> *rgba) override
+    {
+        return decode_webp(bytes, width, height, rgba);
+    }
+    bool read_asset(const std::string &, std::string *) override { return false; }
+    void wall_clock(int *hour, int *minute) override
+    {
+        *hour = 12;
+        *minute = 0;
+    }
+    const char *translate(const char *english) override { return english; }
+    unsigned language_revision() override { return 0; }
+    void log(const char *) override {}
+
+    // Some of what was asked, in any order; a few answers fail.
+    void deliver(std::mt19937 &random)
+    {
+        std::vector<unsigned> tickets;
+        for (const auto &pair : waiting_)
+            tickets.push_back(pair.first);
+        std::shuffle(tickets.begin(), tickets.end(), random);
+        tickets.resize(std::min<std::size_t>(tickets.size(), random() % 4));
+        for (const unsigned ticket : tickets)
+        {
+            auto request = std::move(waiting_.at(ticket));
+            waiting_.erase(ticket);
+            const auto found = files.find(request.first);
+            const bool fail = found == files.end() || random() % 11 == 0;
+            request.second(!fail, fail ? std::string() : std::string(found->second));
+        }
+    }
+
+  private:
+    std::map<unsigned, std::pair<std::string, Fetched>> waiting_;
+    unsigned tickets_ = 0;
+};
+
+bool near(const std::uint8_t *pixel, unsigned rgb)
+{
+    const int want[3] = {static_cast<int>(rgb >> 16), static_cast<int>((rgb >> 8) & 255), static_cast<int>(rgb & 255)};
+    for (int c = 0; c < 3; ++c)
+        if (std::abs(pixel[c] - want[c]) > 14)
+            return false;
+    return true;
+}
+
+void stress(const char *folder)
+{
+    StressPlatform platform;
+    std::vector<std::string> urls;
+    std::map<std::string, unsigned> colour;
+    std::set<std::string> cut;
+    for (const auto &entry : std::filesystem::directory_iterator(folder))
+    {
+        const std::string name = entry.path().filename().string();
+        const std::string url = "https://i.ytimg.com/vi/" + name;
+        std::string bytes = read_file(entry.path().string().c_str());
+        if (name.rfind("cut-", 0) == 0)
+        {
+            bytes.resize(bytes.size() * 2 / 3);
+            cut.insert(url);
+        }
+        colour[url] = static_cast<unsigned>(std::stoul(name.substr(name.find('-') + 1, 6), nullptr, 16));
+        platform.files[url] = bytes;
+        urls.push_back(url);
+    }
+    std::sort(urls.begin(), urls.end());
+    assert(urls.size() >= 20 && !cut.empty());
+    std::mt19937 random(7);
+    int checked = 0;
+    {
+        ImageCache cache(platform);
+        std::size_t first = 0;
+        for (int frame = 0; frame < 3000; ++frame)
+        {
+            if (frame % 45 == 0)
+                first = random() % urls.size(); // a scroll: another window of addresses
+            cache.pump(1.0f / 60.0f);
+            for (std::size_t i = 0; i < 10; ++i)
+            {
+                const std::string &url = urls[(first + i) % urls.size()];
+                const PictureSize size = static_cast<PictureSize>((i + static_cast<std::size_t>(frame / 300)) % 4);
+                const Picture picture = cache.get(url, size);
+                if (!picture.ready())
+                    continue;
+                assert(!cut.count(url) && "a picture cut short was drawn");
+                const auto texture = platform.live.find(picture.texture);
+                assert(texture != platform.live.end() && "a ready picture names a texture that was released");
+                assert(texture->second.width == picture.width && texture->second.height == picture.height);
+                const std::uint8_t *middle = &texture->second.rgba[(static_cast<std::size_t>(picture.height / 2) * picture.width + picture.width / 2) * 4u];
+                assert(near(middle, colour.at(url)) && "a ready picture holds another address's pixels");
+                ++checked;
+            }
+            platform.deliver(random);
+        }
+        assert(checked > 3000 && cache.ready() > 0);
+    }
+    assert(platform.live.empty() && "the cache left textures behind");
+    std::printf("picture stress: %zu addresses, %d ready pictures checked\n", urls.size(), checked);
+}
+
 } // namespace
 
 int main(int argc, char **argv)
 {
-    assert(argc == 4);
+    assert(argc == 5);
     const std::string webp = read_file(argv[1]);
     const std::string jpeg = read_file(argv[2]);
     {
@@ -180,7 +324,15 @@ int main(int argc, char **argv)
         const Picture broken = settled(cache, platform, search);
         assert(broken.failed && !broken.ready() && platform.textures == 0);
     }
+    {
+        // A JPEG cut short decodes to a picture with a grey or garbage lower part: given up (#5).
+        TestPlatform platform;
+        platform.files[section] = jpeg.substr(0, jpeg.size() * 2 / 3);
+        ImageCache cache(platform);
+        assert(settled(cache, platform, section).failed && platform.textures == 0);
+    }
+    stress(argv[4]);
     std::puts("PASS: Afterglow pictures: a WebP under a .jpg address decodes through the platform to a ready picture in every size, "
-              "a JPEG as before, and a broken or undecodable one is given up");
+              "a JPEG as before, a broken, cut or undecodable one is given up, and under stress every ready picture is its own");
     return 0;
 }

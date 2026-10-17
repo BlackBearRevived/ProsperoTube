@@ -59,7 +59,9 @@ bool decode_webp(const std::string &bytes, int *width, int *height, std::vector<
             }
             const int w = frame->width;
             const int h = frame->height;
-            if (got == 0 && w > 0 && h > 0 && w <= kLargestSide && h <= kLargestSide)
+            // What the decoder had to conceal is old buffer memory, not the picture (#5).
+            const bool concealed = frame->decode_error_flags != 0 || (frame->flags & AV_FRAME_FLAG_CORRUPT) != 0;
+            if (got == 0 && !concealed && w > 0 && h > 0 && w <= kLargestSide && h <= kLargestSide)
             {
                 scale = sws_getContext(w, h, static_cast<AVPixelFormat>(frame->format), w, h, AV_PIX_FMT_RGBA, SWS_BILINEAR, nullptr, nullptr, nullptr);
                 if (scale != nullptr)
