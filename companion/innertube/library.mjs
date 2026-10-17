@@ -374,7 +374,10 @@ export class Library {
           throw new LibraryError('account_required', 'Sign in to the selected account first.', 401);
         requireId(input.id, videoId);
       }
-      return this.chats.execute(input, owner, input.action === 'live_chat' ? await this.client(owner, where) : null);
+      // A TV sign-in opens a chat through the Guest session (its own answers /next in the
+      // TV layout, which youtubei.js cannot read); a message is still sent as the account.
+      const own = input.action === 'live_chat' ? await this.client(owner, where) : null;
+      return this.chats.execute(input, owner, own, own && profile.oauth ? await this.client('guest', where) : own);
     }
     const privateActions = new Set(['subscriptions', 'history', 'library', 'playlists', 'watch_later',
       'like', 'dislike', 'unrate', 'subscribe', 'unsubscribe', 'playlist_create', 'playlist_add',
@@ -421,8 +424,12 @@ export class Library {
       return { ...this.page(owner, 'catalog', feed, null, '', opened.indexed ? input.channel : '', 0, false, '', extra), channel: opened.info };
     }
     if (input.action === 'search_suggestions') return searchSuggestions(client, input, LibraryError);
-    if (input.action === 'description') return videoDescription(client, input, LibraryError);
-    if (input.action === 'video_details') return videoDetails(client, input, LibraryError, imageUrl);
+    // Public video facts of a TV sign-in come from the Guest session: its own player answer
+    // names no video and its /next answer is in the TV layout youtubei.js cannot read.
+    if (input.action === 'description' || input.action === 'video_details') {
+      const reader = profile.oauth ? await this.client('guest', where) : client;
+      return input.action === 'description' ? videoDescription(reader, input, LibraryError) : videoDetails(reader, input, LibraryError, imageUrl);
+    }
     if (input.action === 'stream_reminder') return this.reminders.run(owner, client, input);
     if (input.action === 'playlist_order') return this.playlistOrders.run(owner, client, input);
     if (['comment_post', 'comment_reply'].includes(input.action)) return this.commentPosts.run(owner, client, input);
