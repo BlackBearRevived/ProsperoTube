@@ -1114,12 +1114,6 @@
    "one": "Captions: {0} language"
   },
   {
-   "source": "Card title lines",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Carousel (fast)",
    "context": [
     "browser"
@@ -1587,12 +1581,6 @@
    ]
   },
   {
-   "source": "Circle on typed results; saved for this profile",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Circle returns",
    "context": [
     "browser",
@@ -1667,18 +1655,6 @@
   },
   {
    "source": "Circle to return",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Classic ProsperoTube",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Classic colours",
    "context": [
     "browser"
    ]
@@ -1807,12 +1783,6 @@
   },
   {
    "source": "Color markers on timeline",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Colours of the browser; the true black ones suit OLED screens",
    "context": [
     "browser"
    ]
@@ -2292,36 +2262,6 @@
   },
   {
    "source": "Danish",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Dark blue",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Dark blue (true black)",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Dark grey",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Dark grey (true black)",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Dark grey monochrome",
    "context": [
     "browser"
    ]
@@ -3684,12 +3624,6 @@
    ]
   },
   {
-   "source": "How fast a long title moves",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Human captions are preferred",
    "context": [
     "browser"
@@ -3786,12 +3720,6 @@
   },
   {
    "source": "Interface language",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Interface scale",
    "context": [
     "browser"
    ]
@@ -4142,12 +4070,6 @@
    ]
   },
   {
-   "source": "Leaving search results",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Left / Right",
    "context": [
     "browser"
@@ -4224,12 +4146,6 @@
    "source": "Liking, saving and subscribing change a YouTube account. This profile has none yet.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Lines a card keeps for its title",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -4636,12 +4552,6 @@
    "source": "Movies",
    "context": [
     "afterglow",
-    "browser"
-   ]
-  },
-  {
-   "source": "Multiline subtitles",
-   "context": [
     "browser"
    ]
   },
@@ -5387,12 +5297,6 @@
    "source": "One moment: the actions of this video are still loading.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "One press of Circle, or two",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -6585,12 +6489,6 @@
    ]
   },
   {
-   "source": "Red",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Refresh section",
    "context": [
     "browser"
@@ -7346,18 +7244,6 @@
    ]
   },
   {
-   "source": "Round or square corners for cards and thumbnails",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Rounded card corners",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Rows ending in (experimental) were tested offline only",
    "context": [
     "browser"
@@ -7509,12 +7395,6 @@
    ]
   },
   {
-   "source": "Scale, video grid, card text, color scheme, video actions menu and Circle on the main menu",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Scan the code or type the address on another device",
    "context": [
     "browser"
@@ -7567,12 +7447,6 @@
    "source": "Scroll",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Scroll long titles",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -8495,18 +8369,6 @@
    ]
   },
   {
-   "source": "Size of everything in the browser; smaller shows more",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Size of the video cards; smaller shows more cards on a page",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Size: {0}",
    "context": [
     "afterglow"
@@ -9125,18 +8987,6 @@
    ]
   },
   {
-   "source": "Teal",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Teal (true black)",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Technology",
    "context": [
     "browser"
@@ -9491,7 +9341,7 @@
    "args": "s"
   },
   {
-   "source": "The colour schemes of earlier versions",
+   "source": "The colours of the whole interface; Onyx and High contrast suit OLED screens",
    "context": [
     "browser"
    ]
@@ -9917,12 +9767,6 @@
    ]
   },
   {
-   "source": "The selected card's title moves when it does not fit on one line",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "The selected discussion was invalid.",
    "context": [
     "status"
@@ -10032,6 +9876,12 @@
   },
   {
    "source": "Theme",
+   "context": [
+    "browser"
+   ]
+  },
+  {
+   "source": "Theme, video actions menu and Circle on the main menu",
    "context": [
     "browser"
    ]
@@ -10343,12 +10193,6 @@
    ]
   },
   {
-   "source": "Title scroll speed",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Today",
    "context": [
     "afterglow",
@@ -10527,12 +10371,6 @@
   },
   {
    "source": "Turn the picture off in the player after this time without input; sound keeps playing",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Two lines for the channel and details of a card",
    "context": [
     "browser"
    ]
@@ -11019,12 +10857,6 @@
   },
   {
    "source": "Video end",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Video grid scale",
    "context": [
     "browser"
    ]

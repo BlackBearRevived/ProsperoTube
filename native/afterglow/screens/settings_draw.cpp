@@ -121,17 +121,16 @@ void preview_captions(G &g, const Rect &r, const PreviewState &state, const Pict
 // ring, its accent and its plate.
 void preview_theme(G &g, const Rect &r, const PreviewState &state)
 {
-    const bool classic = state.look.empty();
-    const Look &look = classic ? g.k : look_by_id(state.look);
-    const Color top = classic ? state.ground : look.base;
-    const Color bottom = classic ? state.ground : look.base2;
-    const Color ink = classic ? kWhite : look.ink;
-    const Color ink2 = classic ? kWhite.with_alpha(0.72f) : look.ink2;
-    const Color raised = classic ? kWhite.with_alpha(0.1f) : look.raised;
-    const Color accent = classic ? state.accent : look.accent;
-    const Color focus = classic ? kWhite : look.focus;
-    const Color plate = classic ? kWhite : look.plate;
-    const Color on_plate = classic ? kBlack : look.on_plate;
+    const Look &look = look_by_id(state.look);
+    const Color top = look.base;
+    const Color bottom = look.base2;
+    const Color ink = look.ink;
+    const Color ink2 = look.ink2;
+    const Color raised = look.raised;
+    const Color accent = look.accent;
+    const Color focus = look.focus;
+    const Color plate = look.plate;
+    const Color on_plate = look.on_plate;
     lift(g, r, 22.0f, 1.0f);
     g.l.gradient_rect(r, 22.0f, top, bottom);
     g.l.push_clip(r);
@@ -164,35 +163,6 @@ void preview_theme(G &g, const Rect &r, const PreviewState &state)
     }
     g.l.pop_clip();
     g.l.bordered_rect(r, 22.0f, clear(), 1.5f, g.k.hairline);
-}
-
-// One card of a shelf at the chosen sizes, beside the outline of the size it has by default.
-void preview_card(G &g, const Rect &r, const PreviewState &state, const Picture &picture)
-{
-    glass_panel(g, r, 22.0f);
-    g.l.push_clip(r);
-    const float base = 300.0f;
-    const float scale = std::clamp(state.interface_scale * state.grid_scale, 0.35f, 2.2f);
-    const float width = base * scale;
-    const float height = width * 9.0f / 16.0f;
-    const float x = r.x + 44.0f;
-    const float y = r.y + 44.0f;
-    // What the card measures at 1.0x, so a change of scale is seen against something.
-    g.l.bordered_rect({x, y, base, base * 9.0f / 16.0f}, state.rounded ? kRadiusThumb : 0.0f, clear(), 1.5f, g.k.hairline);
-    const Rect picture_box{x, y, width, height};
-    const float radius = state.rounded ? kRadiusThumb * std::min(scale, 1.4f) : 0.0f;
-    if (picture.ready())
-        g.l.image(picture.texture, picture_box, picture.cover(16.0f / 9.0f), kWhite, radius);
-    else
-        picture_placeholder(g, picture_box, radius);
-    g.l.bordered_rect(picture_box.inset(-5.0f), radius + 5.0f, clear(), g.k.theme.focus_width + 0.5f, g.k.focus);
-    const float title = 23.0f * scale;
-    const float after = paragraph(g, g.f.semibold, tr("Seven Days Alone on the Ridge Line, a Silent Hiking Film in Four Parts"), x + 2.0f,
-                                  y + height + 14.0f + title, title, width - 4.0f, title * 1.3f, g.k.ink, std::clamp(state.title_lines, 1, 4));
-    const float small = kTypeMeta * scale;
-    paragraph(g, g.f.regular, tr("Northlight Atlas \xC2\xB7 1.2M views \xC2\xB7 3 weeks ago"), x + 2.0f, after + small * 0.1f, small, width - 4.0f,
-              small * 1.3f, g.k.ink2, std::clamp(state.subtitle_lines, 1, 2));
-    g.l.pop_clip();
 }
 
 } // namespace
@@ -509,9 +479,6 @@ void draw_preview(G &g, const Rect &r, const PreviewState &state, const Picture 
         break;
     case PreviewKind::theme:
         preview_theme(g, r, state);
-        break;
-    case PreviewKind::card:
-        preview_card(g, r, state, picture);
         break;
     case PreviewKind::none:
         break;

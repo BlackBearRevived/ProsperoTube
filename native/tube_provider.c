@@ -234,17 +234,13 @@ static int g_search_history = 1;
  * revision changes whenever the browser must restyle itself. */
 static TubeUiPrefs g_ui;
 static unsigned g_ui_revision = 1;
-static uint64_t g_app_exit_armed, g_search_exit_armed;
+static uint64_t g_app_exit_armed;
 const struct TubeUiPrefs *tube_ui_prefs(void) { return &g_ui; }
 unsigned tube_ui_revision(void) { return g_ui_revision; }
 int tube_app_exit_press(uint64_t now_ms) {
-    g_search_exit_armed = 0; return tube_ui_press(g_ui.app_exit, now_ms, &g_app_exit_armed);
+    return tube_ui_press(g_ui.app_exit, now_ms, &g_app_exit_armed);
 }
-int tube_search_exit_press(uint64_t now_ms) {
-    g_app_exit_armed = 0;
-    return tube_ui_press(g_ui.search_exit ? TUBE_UI_EXIT_DOUBLE : TUBE_UI_EXIT_SINGLE, now_ms, &g_search_exit_armed);
-}
-void tube_ui_press_reset(void) { g_app_exit_armed = g_search_exit_armed = 0; }
+void tube_ui_press_reset(void) { g_app_exit_armed = 0; }
 /* Device-owned, like the other phone and startup preferences. */
 static int g_remote_no_history, g_select_account_on_boot;
 /* Root sections a profile may open at startup; "" keeps the main menu. */
@@ -4904,8 +4900,6 @@ static void prompt_arm(const char *label) {
  * for a malformed one. */
 static int ui_group_parent(const char *parent, int *choice) {
     char id[64]; *choice = -1;
-    /* The classic colour schemes have a list of their own under Theme: choice -3. */
-    if (!strcmp(parent, "settings:ui:scheme:classic")) { *choice = -3; return TUBE_UI_GROUP_SCHEME; }
     int group = tube_ui_group_find(parent);
     const char *colon = strrchr(parent, ':');
     if (group >= 0 || !colon || (size_t)(colon - parent) >= sizeof id) return group;
@@ -6464,32 +6458,17 @@ static int local_catalog(const char *parent, int page, evo_provider_items_cb cb,
                 snprintf(id, sizeof id, "search-first:%u", g_playlist_scope);
                 CATALOG_FOLDER( id, label, "Run the last search with these options and play its first video");
             }
-            tube_ui_group_label(TUBE_UI_GROUP_SEARCH_EXIT, g_ui.search_exit, clipped, sizeof clipped);
-            snprintf(label, sizeof label, "%s: %s", g_tube_ui_groups[TUBE_UI_GROUP_SEARCH_EXIT].title, clipped);
-            CATALOG_FOLDER( g_tube_ui_groups[TUBE_UI_GROUP_SEARCH_EXIT].id, label, "Circle on typed results; saved for this profile");
         } else if (!strncmp(parent, "settings:ui:", 12)) {
             if (ui_group < 0) { tube_set_error("Select a listed value for this interface preference."); cb(0,NULL,0,0,ud); return 1; }
             const int selected = tube_ui_group_selected(&g_ui, ui_group), count = tube_ui_group_count(ui_group);
-            /* Theme lists the four themes and a row for the classic colour schemes; that row's list,
-             * and a choice made in it, shows the classic ones alone. */
-            const int themed = ui_group == TUBE_UI_GROUP_SCHEME, classics = themed && (ui_choice == -3 || ui_choice >= TUBE_UI_THEMES);
             for (int i = 0; i < count; ++i) {
                 char id[80], label[96]; snprintf(id, sizeof id, "%s:%d", g_tube_ui_groups[ui_group].id, i);
-                if (themed && (i >= TUBE_UI_THEMES) != classics) continue;
                 tube_ui_group_label(ui_group, i, label, sizeof label);
                 CATALOG_FOLDER( id, label, i == selected ? "Selected" : g_tube_ui_groups[ui_group].detail);
-            }
-            if (themed && !classics) {
-                char label[192], value[96];
-                tube_ui_group_label(ui_group, selected, value, sizeof value);
-                if (selected >= TUBE_UI_THEMES) snprintf(label, sizeof label, "%s: %s", "Classic colours", value);
-                else snprintf(label, sizeof label, "%s", "Classic colours");
-                CATALOG_FOLDER( "settings:ui:scheme:classic", label, "The colour schemes of earlier versions");
             }
         } else if (!strcmp(parent, "settings:ui")) {
             for (int group = 0; group < TUBE_UI_GROUPS; ++group) {
                 char label[192], value[96];
-                if (group == TUBE_UI_GROUP_SEARCH_EXIT) continue; /* a row of Search options */
                 tube_ui_group_label(group, tube_ui_group_selected(&g_ui, group), value, sizeof value);
                 snprintf(label, sizeof label, "%s: %s", g_tube_ui_groups[group].title, value);
                 CATALOG_FOLDER( g_tube_ui_groups[group].id, label, g_tube_ui_groups[group].detail);
@@ -6782,7 +6761,7 @@ static int local_catalog(const char *parent, int page, evo_provider_items_cb cb,
             snprintf(label, sizeof label, "Content country: %s", country_index(g_gl) >= 0 ? g_countries[country_index(g_gl)].name : "default");
             CATALOG_FOLDER( "settings:content-country", label, "Country YouTube uses for recommendations and Trending");
             if (tube_i18n_setting_title) CATALOG_FOLDER( TUBE_I18N_SETTING, tube_i18n_setting_title(), "Language of ProsperoTube's menus and messages");
-            CATALOG_FOLDER( "settings:ui", "Interface", "Scale, video grid, card text, color scheme, video actions menu and Circle on the main menu");
+            CATALOG_FOLDER( "settings:ui", "Interface", "Theme, video actions menu and Circle on the main menu");
             CATALOG_FOLDER( "settings:hide", "Hide content", "Shorts, mixes, watched, live and upcoming videos by section");
             snprintf(label, sizeof label, "Thumbnail source: %s", g_thumbnail_labels[g_thumbnails]);
             CATALOG_FOLDER( "settings:thumbnails", label, "Published thumbnail or a frame from the start, middle or end");

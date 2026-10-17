@@ -129,13 +129,6 @@ constexpr Rule kRules[] = {
     // ---- Interface ----
     {"settings:interface", "interface", "Look"},
     {"settings:ui:scheme", "interface", "Look"},
-    {"settings:ui:scale", "interface", "Look"},
-    {"settings:ui:grid", "interface", "Cards"},
-    {"settings:ui:title-lines", "interface", "Cards"},
-    {"settings:ui:title-scroll", "interface", "Cards"},
-    {"settings:ui:scroll-speed", "interface", "Cards"},
-    {"settings:ui:subtitle-lines", "interface", "Cards"},
-    {"settings:ui:rounded", "interface", "Cards"},
     {"settings:interface:sounds", "interface", "Sounds and vibration"},
     {"settings:interface:volume", "interface", "Sounds and vibration"},
     {"settings:interface:playback-sounds", "interface", "Sounds and vibration"},
@@ -147,7 +140,6 @@ constexpr Rule kRules[] = {
     {"settings:menu", "interface", "Menus"},
     {"settings:boot-section", "interface", "Menus"},
     {"settings:ui:exit", "interface", "Menus"},
-    {"settings:ui:search-exit", "interface", "Menus"},
     // ---- SponsorBlock ----
     {"settings:sponsor", "sponsorblock", "SponsorBlock"},
     {"settings:sb:action:", "sponsorblock", "Categories"},

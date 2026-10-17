@@ -139,16 +139,8 @@ static void ui_prefs_read(TubeUiPrefs *ui, const cJSON *root) {
     const cJSON *rows = cJSON_GetObjectItemCaseSensitive(root,"video_menu"), *row;
     uint64_t seen = 0; int n = 0;
     tube_ui_defaults(ui);
-    ui->ui_scale = settings_integer(root,"ui_scale",40,140,100);
-    ui->grid_scale = settings_integer(root,"video_grid_scale",50,150,100);
-    ui->title_lines = settings_integer(root,"card_title_lines",1,4,1);
-    ui->title_scroll = boolean(root,"card_title_scroll");
-    ui->scroll_speed = settings_integer(root,"card_scroll_speed",10,80,10);
-    ui->subtitle_lines = boolean(root,"card_multiline_subtitle") ? 2 : 1;
-    ui->square = boolean(root,"card_square_corners");
     for (int i = 0; i < TUBE_UI_SCHEMES; ++i) if (!strcmp(str(root,"color_scheme"),g_tube_schemes[i].id)) ui->scheme = i;
     ui->app_exit = settings_integer(root,"app_exit",TUBE_UI_EXIT_NONE,TUBE_UI_EXIT_SINGLE,TUBE_UI_EXIT_NONE);
-    ui->search_exit = boolean(root,"search_exit_double");
     if (cJSON_IsArray(rows)) cJSON_ArrayForEach(row,rows) {
         const int key = tube_ui_menu_find(str(row,"id")); if (key < 0 || (seen >> key & 1)) continue;
         seen |= (uint64_t)1 << key; ui->menu_order[n++] = (unsigned char)key;
@@ -158,16 +150,8 @@ static void ui_prefs_read(TubeUiPrefs *ui, const cJSON *root) {
     tube_ui_validate(ui);
 }
 static void ui_prefs_write(cJSON *row, const TubeUiPrefs *ui) {
-    cJSON_AddNumberToObject(row,"ui_scale",ui->ui_scale);
-    cJSON_AddNumberToObject(row,"video_grid_scale",ui->grid_scale);
-    cJSON_AddNumberToObject(row,"card_title_lines",ui->title_lines);
-    cJSON_AddBoolToObject(row,"card_title_scroll",ui->title_scroll);
-    cJSON_AddNumberToObject(row,"card_scroll_speed",ui->scroll_speed);
-    cJSON_AddBoolToObject(row,"card_multiline_subtitle",ui->subtitle_lines > 1);
-    cJSON_AddBoolToObject(row,"card_square_corners",ui->square);
     cJSON_AddStringToObject(row,"color_scheme",g_tube_schemes[ui->scheme].id);
     cJSON_AddNumberToObject(row,"app_exit",ui->app_exit);
-    cJSON_AddBoolToObject(row,"search_exit_double",ui->search_exit);
     TubeUiPrefs plain; tube_ui_defaults(&plain);   /* absent = the built-in menu */
     if (!ui->menu_hidden && !memcmp(ui->menu_order,plain.menu_order,sizeof plain.menu_order)) return;
     cJSON *menu = cJSON_AddArrayToObject(row,"video_menu");

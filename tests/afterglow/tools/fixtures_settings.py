@@ -95,10 +95,6 @@ LANGUAGES = [("en", "English"), ("de", "Deutsch"), ("es", "Español"), ("fr", "F
 RATES = ["Automatic", "30 fps", "60 fps"]
 THEMES = ["Afterglow", "Onyx", "Daybreak", "High contrast"]
 THEME_FACTS = [{"look": "afterglow"}, {"look": "onyx"}, {"look": "daybreak"}, {"look": "contrast"}]
-UI_SCALES = ["%gx" % (s / 100.0) for s in (40, 50, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140)]
-UI_SCALE_NUMBERS = [40, 50, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140]
-GRID_SCALES = ["%gx" % (s / 100.0) for s in (50, 60, 70, 80, 90, 100, 110, 120, 125, 130, 135, 140, 150)]
-GRID_NUMBERS = [50, 60, 70, 80, 90, 100, 110, 120, 125, 130, 135, 140, 150]
 COUNTRIES = ["United Kingdom", "Ireland", "Germany", "Austria", "Switzerland", "France", "Belgium", "Netherlands", "Luxembourg", "Spain",
              "Portugal", "Italy", "Greece", "Denmark", "Sweden", "Norway", "Finland", "Iceland", "Poland", "Czechia", "Slovakia", "Hungary",
              "Romania", "Bulgaria", "Croatia", "Slovenia", "Estonia", "Latvia", "Lithuania", "Ukraine", "Türkiye", "Canada", "United States",
@@ -163,7 +159,7 @@ def main_list(o=None):
         row("settings:content-language", "Content language", "list", "The language YouTube uses for titles and sections", "English", index=1, count=len(LANGUAGES) + 1),
         row("settings:content-country", "Content country", "list", "The country of recommendations and Trending", "United Kingdom", index=1, count=len(COUNTRIES) + 1),
         row("settings:interface-language", "Interface language", "list", "The language of ProsperoTube's menus and messages", "As the PS5", index=0, count=22),
-        row("settings:ui", "Interface", "page", "Theme, scale, cards and menus", "Afterglow · sounds on"),
+        row("settings:ui", "Interface", "page", "Theme, sounds and menus", "Afterglow · sounds on"),
         row("settings:hide", "Hide content", "page", "Shorts, mixes, watched, live and upcoming videos by section", "Watched videos leave Home"),
         row("settings:thumbnails", "Thumbnails", "list", "The published thumbnail, or a frame of the video", "Published", index=0, count=4),
         row("settings:experimental", "Experimental features", "page", "What the Experimental mark on a row means", tag="Experimental"),
@@ -213,23 +209,13 @@ def style_choices(index):
 
 
 def scheme_choices(index):
-    rows = choices("settings:ui:scheme", THEMES, index, "The colours of the whole interface", facts=THEME_FACTS, preview="theme")
-    rows.append(row("settings:ui:scheme:classic", "Classic colours", "page", "The colour schemes of earlier versions; the classic interface wears them"))
-    return rows
+    return choices("settings:ui:scheme", THEMES, index, "The colours of the whole interface", facts=THEME_FACTS, preview="theme")
 
 
 def interface_page(o=None):
     o = o or {}
     rows = [
         chosen("settings:ui:scheme", "Theme", "list", "The colours of the whole interface; the page changes with it", THEMES, 0, preview="theme", look="afterglow"),
-        chosen("settings:ui:scale", "Interface scale", "slider", "The size of everything; smaller shows more", UI_SCALES, 10, number=100, preview="card.scale"),
-        chosen("settings:ui:grid", "Card size", "slider", "The size of the video cards; smaller shows more cards on a page", GRID_SCALES, 5, number=100,
-               preview="card.grid", preview_art_url="art://ridges/0/11/640x360"),
-        row("settings:ui:title-lines", "Title lines", "slider", "Lines a card keeps for its title", "2", index=1, count=4, number=2, preview="card.title_lines"),
-        switch("settings:ui:title-scroll", "Scroll long titles", False, "The focused card's title moves when it does not fit"),
-        row("settings:ui:scroll-speed", "Title scroll speed", "slider", "How fast a long title moves", "1x", index=0, count=15),
-        switch("settings:ui:subtitle-lines", "Two lines of details", False, "Channel, views and age on two lines under a card", preview="card.subtitle_lines"),
-        switch("settings:ui:rounded", "Rounded corners", True, "Round or square corners for cards and pictures", preview="card.corners"),
         row("settings:ui:exit", "Circle on the main menu", "list", "Whether Circle closes ProsperoTube from Home", "Does nothing", index=0, count=3),
         row("settings:menu", "Video actions menu", "page", "Show, hide and order the rows of the actions menu", "16 rows"),
         switch("settings:interface:sounds", "Interface sounds", True, "Focus, confirm and notice sounds; the video's own sound is not touched"),
@@ -407,11 +393,6 @@ def signed_in():
                                            ids=[code for code, _ in LANGUAGES]))
     write(f, "settings:frame-rate", choices("settings:frame-rate", RATES, 2, "Videos above this rate play in the next one below", ids=[0, 30, 60]))
     write(f, "settings:ui:scheme", scheme_choices(0))
-    write(f, "settings:ui:scale", choices("settings:ui:scale", UI_SCALES, 10, "The size of everything in the interface", facts=[{"number": n} for n in UI_SCALE_NUMBERS],
-                                          preview="card.scale"))
-    write(f, "settings:ui:grid", choices("settings:ui:grid", GRID_SCALES, 5, "The size of the video cards", facts=[{"number": n} for n in GRID_NUMBERS], preview="card.grid"))
-    write(f, "settings:ui:title-lines", choices("settings:ui:title-lines", ["1", "2", "3", "4"], 1, "Lines a card keeps for its title",
-                                                facts=[{"number": n} for n in (1, 2, 3, 4)], preview="card.title_lines"))
     countries = [row("settings:content-country:default", "As YouTube chooses", "choice", "Let YouTube choose the country", selected=False)]
     countries += choices("settings:content-country", COUNTRIES, 0, "Country of recommendations, Trending and section shelves", ids=COUNTRY_IDS)
     write(f, "settings:content-country", countries[:24], more=True)
@@ -461,12 +442,6 @@ def signed_in():
         row("settings:backup:delete:7:backup-20261013-0912", "Delete this backup", "action", "Removes this file only", danger=True,
             confirm="The backup of today, 09:12 is deleted. Nothing else changes.", confirm_label="Delete", done="Backup deleted"),
     ])
-    classic = [("Classic ProsperoTube", "101116", "ef3340"), ("Teal", "16262b", "1fb5a3"), ("Dark grey", "212121", "ef3340"), ("Red", "1f1414", "e53935"),
-               ("Dark grey (true black)", "000000", "ef3340"), ("Teal (true black)", "000000", "1fb5a3"), ("Dark grey monochrome", "212121", "8a8a8a"),
-               ("Dark blue", "0d1626", "3d8bff"), ("Dark blue (true black)", "000000", "3d8bff")]
-    write(f, "settings:ui:scheme:classic", [
-        row("settings:ui:scheme:%d" % (i + 4), name, "choice", "A colour scheme of the classic interface; this interface keeps its own look", selected=False,
-            preview="theme", look="", background=ground, accent=accent) for i, (name, ground, accent) in enumerate(classic)])
     # ---- answers of acting rows: the list the provider lists in answer ----
     write(f, "settings:captions", main_list({"settings:captions": {"value": "Off", "on": False}}))
     write_error(f, "settings:automatic", "Automatic captions could not be switched: the settings file on this PS5 could not be written.")
@@ -480,11 +455,6 @@ def signed_in():
     write(f, "settings:subtitle-style:1", style_choices(1))
     write(f, "settings:ui:scheme:1", scheme_choices(1))
     write(f, "settings:ui:scheme:2", scheme_choices(2))
-    write(f, "settings:ui:grid:6", choices("settings:ui:grid", GRID_SCALES, 6, "The size of the video cards", facts=[{"number": n} for n in GRID_NUMBERS], preview="card.grid"))
-    write(f, "settings:ui:grid:7", choices("settings:ui:grid", GRID_SCALES, 7, "The size of the video cards", facts=[{"number": n} for n in GRID_NUMBERS], preview="card.grid"))
-    write(f, "settings:ui:title-lines:2", choices("settings:ui:title-lines", ["1", "2", "3", "4"], 2, "Lines a card keeps for its title",
-                                                  facts=[{"number": n} for n in (1, 2, 3, 4)], preview="card.title_lines"))
-    write(f, "settings:ui:rounded", interface_page({"settings:ui:rounded": {"value": "Off", "on": False}}))
     write(f, "settings:lang:de", choices("settings:lang", [name for _, name in LANGUAGES], 1, "Captions in this language when a video offers them",
                                          ids=[code for code, _ in LANGUAGES]))
     keys = [key for key, _ in MENU]

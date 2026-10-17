@@ -355,7 +355,7 @@ class Settings final : public Screen
     PreviewKind sticky_ = PreviewKind::none;
     PreviewState preview_;
     bool preview_placed_ = false;
-    tween::Spring look_scale_, look_position_, look_plate_, look_interface_, look_grid_;
+    tween::Spring look_scale_, look_position_, look_plate_;
     std::array<ui::Hint, 6> hints_{};
     std::size_t hint_count_ = 0;
     std::shared_ptr<int> alive_;

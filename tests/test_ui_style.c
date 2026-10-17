@@ -3,27 +3,25 @@
  * marquee and sheet palette went with it in 1.000.010.) SPDX-License-Identifier: GPL-3.0-or-later */
 #include "tube_ui_style.h"
 #include <assert.h>
-#include <math.h>
-#include <stdlib.h>
 
 static void test_defaults_and_validation(void) {
     TubeUiPrefs p, zero; tube_ui_defaults(&p);
-    assert(p.ui_scale == 100 && p.grid_scale == 100 && p.title_lines == 1 && !p.title_scroll && p.scroll_speed == 10);
-    assert(p.subtitle_lines == 1 && !p.square && !p.scheme && p.app_exit == TUBE_UI_EXIT_NONE && !p.search_exit && !p.menu_hidden);
+    assert(!p.scheme && p.app_exit == TUBE_UI_EXIT_NONE && !p.menu_hidden);
     for (int i = 0; i < TUBE_MENU_KEYS; ++i) assert(p.menu_order[i] == i);
-    assert(tube_ui_plain(&p) && !tube_ui_validate(&p));
+    assert(!tube_ui_validate(&p));
     /* An all-zero block, as an older build leaves it, validates to the defaults. */
     memset(&zero, 0, sizeof zero); assert(tube_ui_validate(&zero) > 0 && !memcmp(&zero, &p, sizeof p));
     TubeUiPrefs bad = p;
-    bad.ui_scale = 99; bad.grid_scale = 45; bad.title_lines = 5; bad.title_scroll = 2; bad.scroll_speed = 12; bad.subtitle_lines = 0;
-    bad.square = -1; bad.scheme = TUBE_UI_SCHEMES; bad.app_exit = 3; bad.search_exit = 7; bad.menu_order[3] = 4;
+    bad.scheme = TUBE_UI_SCHEMES; bad.app_exit = 3; bad.menu_order[3] = 4;
     bad.menu_hidden = (uint64_t)1 << 40 | 2;
-    assert(tube_ui_validate(&bad) == 12);
+    assert(tube_ui_validate(&bad) == 4);
     p.menu_hidden = 2; assert(!memcmp(&bad, &p, sizeof p));
-    /* SmartTube's value lists. */
-    assert(TUBE_UI_SCALES == 19 && g_tube_ui_scales[0] == 40 && g_tube_ui_scales[18] == 140 && g_tube_ui_scales[3] == 65);
-    assert(TUBE_GRID_SCALES == 13 && g_tube_grid_scales[0] == 50 && g_tube_grid_scales[8] == 125 && g_tube_grid_scales[12] == 150);
-    assert(TUBE_UI_SCHEMES == 13 && TUBE_UI_THEMES == 4);
+    /* The four themes, in the order of Afterglow's looks (native/afterglow/theme.cpp look_for_scheme);
+     * the classic colour schemes went with the classic browser in 1.000.010. */
+    assert(TUBE_UI_SCHEMES == 4 && TUBE_UI_THEMES == 4);
+    assert(!strcmp(g_tube_schemes[0].id, "afterglow") && !strcmp(g_tube_schemes[1].id, "onyx") &&
+           !strcmp(g_tube_schemes[2].id, "daybreak") && !strcmp(g_tube_schemes[3].id, "high-contrast"));
+    for (int i = 0; i < TUBE_UI_SCHEMES; ++i) assert(strcmp(g_tube_schemes[i].id, "default") && strcmp(g_tube_schemes[i].id, "classic"));
 }
 
 static void test_menu(void) {
@@ -100,12 +98,10 @@ static void test_groups(void) {
         assert(!tube_ui_group_label(group, tube_ui_group_count(group), label, sizeof label) && !*label);
     }
     assert(tube_ui_group_find("settings:ui") == -1 && tube_ui_group_find(NULL) == -1 && !tube_ui_group_count(-1) && !tube_ui_group_count(TUBE_UI_GROUPS));
-    assert(tube_ui_group_label(TUBE_UI_GROUP_SCALE, 3, label, sizeof label) && !strcmp(label, "0.65x"));
-    assert(tube_ui_group_label(TUBE_UI_GROUP_GRID, 8, label, sizeof label) && !strcmp(label, "1.25x"));
-    assert(tube_ui_group_label(TUBE_UI_GROUP_SCROLL_SPEED, 14, label, sizeof label) && !strcmp(label, "8x"));
-    assert(tube_ui_group_label(TUBE_UI_GROUP_SCROLL_SPEED, 1, label, sizeof label) && !strcmp(label, "1.5x"));
-    assert(tube_ui_group_label(TUBE_UI_GROUP_TITLE_LINES, 3, label, sizeof label) && !strcmp(label, "4"));
-    assert(tube_ui_group_selected(&p, TUBE_UI_GROUP_ROUNDED) == 1 && tube_ui_group_selected(&p, TUBE_UI_GROUP_APP_EXIT) == 0);
+    assert(TUBE_UI_GROUPS == 2 && tube_ui_group_find("settings:ui:scale") == -1 && tube_ui_group_find("settings:ui:search-exit") == -1);
+    assert(tube_ui_group_label(TUBE_UI_GROUP_SCHEME, 3, label, sizeof label) && !strcmp(label, "High contrast"));
+    assert(tube_ui_group_label(TUBE_UI_GROUP_APP_EXIT, 1, label, sizeof label) && !strcmp(label, "Press twice to close ProsperoTube"));
+    assert(tube_ui_group_selected(&p, TUBE_UI_GROUP_SCHEME) == 0 && tube_ui_group_selected(&p, TUBE_UI_GROUP_APP_EXIT) == 0);
 }
 
 int main(void) {

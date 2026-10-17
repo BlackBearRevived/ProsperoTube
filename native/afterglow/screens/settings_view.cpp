@@ -85,7 +85,7 @@ void Settings::preview(bool reduced, float dt)
     const Item *under = focused();
     const auto kind_of = [](const std::string &what)
     {
-        return starts_with(what, "caption") ? PreviewKind::captions : what == "theme" ? PreviewKind::theme : starts_with(what, "card") ? PreviewKind::card : PreviewKind::none;
+        return starts_with(what, "caption") ? PreviewKind::captions : what == "theme" ? PreviewKind::theme : PreviewKind::none;
     };
     PreviewKind first = PreviewKind::none;
     for (const Item &item : items_)
@@ -121,16 +121,6 @@ void Settings::preview(bool reduced, float dt)
             next.ground = colour_of(row.fact("background"), kBlack);
             next.accent = colour_of(row.fact("accent"), kWhite);
         }
-        else if (what == "card.scale")
-            next.interface_scale = number_of(row.fact("number"), 100.0f) / 100.0f;
-        else if (what == "card.grid")
-            next.grid_scale = number_of(row.fact("number"), 100.0f) / 100.0f;
-        else if (what == "card.title_lines")
-            next.title_lines = static_cast<int>(number_of(row.fact("number"), 1.0f));
-        else if (what == "card.subtitle_lines")
-            next.subtitle_lines = item.kind == Kind::toggle ? (now.on ? 2 : 1) : static_cast<int>(number_of(row.fact("number"), 1.0f));
-        else if (what == "card.corners")
-            next.rounded = now.on;
     }
     // The picture follows the row under the focus, and stays when the focus is on a row that feeds none.
     if (under != nullptr && kind_of(under->row.fact("preview")) != PreviewKind::none)
@@ -142,25 +132,19 @@ void Settings::preview(bool reduced, float dt)
     look_scale_.target = next.scale;
     look_position_.target = next.position;
     look_plate_.target = next.plate;
-    look_interface_.target = next.interface_scale;
-    look_grid_.target = next.grid_scale;
     if (!preview_placed_ || reduced || (preview_.position < 0.0f) != (next.position < 0.0f))
     {
         look_scale_.snap(next.scale);
         look_position_.snap(next.position);
         look_plate_.snap(next.plate);
-        look_interface_.snap(next.interface_scale);
-        look_grid_.snap(next.grid_scale);
         preview_placed_ = next.kind != PreviewKind::none;
     }
-    for (tween::Spring *spring : {&look_scale_, &look_position_, &look_plate_, &look_interface_, &look_grid_})
+    for (tween::Spring *spring : {&look_scale_, &look_position_, &look_plate_})
         spring->update(dt, 16.0f);
     preview_ = std::move(next);
     preview_.scale = look_scale_.value;
     preview_.position = look_position_.value;
     preview_.plate = look_plate_.value;
-    preview_.interface_scale = look_interface_.value;
-    preview_.grid_scale = look_grid_.value;
 }
 
 void Settings::make_hints()

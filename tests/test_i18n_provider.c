@@ -28,8 +28,8 @@ static int untranslatable(const char *text) {
     return 1;
 }
 /* The pages walked in every language: lists of interface rows that ask nothing of the service and change nothing. */
-static const char *const pages[] = {"", "settings", "discover", "library", "settings:ui", "settings:ui:scale", "settings:ui:title-lines",
-    "settings:ui:title-scroll", "settings:ui:scheme", "settings:ui:scheme:classic", "settings:ui:exit", "settings:ui:search-exit", "settings:menu", "settings:menu:like",
+static const char *const pages[] = {"", "settings", "discover", "library", "settings:ui",
+    "settings:ui:scheme", "settings:ui:exit", "settings:menu", "settings:menu:like",
     "settings:about", "settings:search", "settings:sections", "settings:hide", "settings:experimental", "settings:extra:player", "settings:pixel-ratio"};
 #define PAGES ((int)(sizeof pages / sizeof *pages))
 #define LISTS 40

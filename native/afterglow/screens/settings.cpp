@@ -210,7 +210,7 @@ void Settings::snapshot(Snapshot &out) const
     out.set("moving", grabbed_ ? 1 : 0);
     out.set("scroll", static_cast<int>(home_ ? tiles_scroll_.target : scroll_.position.target));
     out.set("defaults", has_reset_ ? 1 : 0);
-    static constexpr const char *kPreviews[] = {"none", "captions", "theme", "card"};
+    static constexpr const char *kPreviews[] = {"none", "captions", "theme"};
     out.set("preview", kPreviews[static_cast<std::size_t>(preview_.kind)]);
     if (const Item *item = home_ ? nullptr : focused())
     {

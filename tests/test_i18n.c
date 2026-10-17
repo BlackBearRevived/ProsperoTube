@@ -71,12 +71,12 @@ int main(void) {
          * (About's update rows went with Classic in 1.000.010: Afterglow's prompt offers an update.) */
         assert(tr("What is new in ProsperoTube 0.2.0", 0) && strstr(out, "ProsperoTube 0.2.0") && strcmp(out, "What is new in ProsperoTube 0.2.0"));
         assert(tr("The catalog signature, hash or sequence could not be verified. No update was accepted.", 0));
-        assert(tr("Separate settings per account: on", TUBE_I18N_LABELS) && tr("Theme: Teal (true black)", TUBE_I18N_LABELS));
+        assert(tr("Separate settings per account: on", TUBE_I18N_LABELS) && tr("Theme: High contrast", TUBE_I18N_LABELS));
         char notice[256] = "ProsperoTube closes now. Wait for the update notification before opening it again.";        /* a toast's own buffer */
         tube_i18n_field(notice, sizeof notice, TUBE_I18N_LABELS);
         assert(strstr(notice, "ProsperoTube") && strcmp(notice, "ProsperoTube closes now. Wait for the update notification before opening it again."));
         /* Interface preferences: a label with a value that is a number, a name or a term of the catalog. */
-        assert(tr("Interface scale: 1.25x", TUBE_I18N_LABELS) && strstr(out, "1.25x") && tr("4K: any", TUBE_I18N_LABELS) && !strncmp(out, "4K", 2));
+        assert(tr("Speed for all videos: 1.25x", TUBE_I18N_LABELS) && strstr(out, "1.25x") && tr("4K: any", TUBE_I18N_LABELS) && !strncmp(out, "4K", 2));
         assert(tr("1.3333:1 (4:3 display)", 0) && strstr(out, "1.3333:1") && strstr(out, "4:3"));
 #ifdef TUBE_I18N_TEST_KIT
         /* The player interface path: whole lines and counted lines, never the two-part label rule. */

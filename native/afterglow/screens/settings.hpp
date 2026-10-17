@@ -177,13 +177,12 @@ enum class PreviewKind : std::uint8_t
     none,
     captions,
     theme,
-    card,
 };
 // What the previews show: every value is the one on the page, confirmed or on its way.
 struct PreviewState
 {
     PreviewKind kind = PreviewKind::none;
-    std::string picture; // an address for the picture under the captions and on the card, "" for none
+    std::string picture; // an address for the picture under the captions, "" for none
     // captions
     bool captions = true;
     float scale = 1.0f;     // 1 is the player's own size
@@ -192,16 +191,10 @@ struct PreviewState
     float plate = 0.55f;    // how dark the box behind the text is, 0..1
     int edge = 0;           // 0 none, 1 outline, 2 shadow
     // theme
-    std::string look;       // a look's id; "" for a classic colour scheme, which has only two colours
+    std::string look;       // a look's id
     std::string name;
     Color ground = kBlack;
     Color accent = kWhite;
-    // card
-    float interface_scale = 1.0f;
-    float grid_scale = 1.0f;
-    int title_lines = 1;
-    int subtitle_lines = 1;
-    bool rounded = true;
 };
 void draw_preview(G &g, const Rect &r, const PreviewState &state, const Picture &picture, float amount);
 

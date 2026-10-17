@@ -1,6 +1,7 @@
 /* Interface preferences on the shipping provider: the settings screens, every
- * value, persistence per profile, corrupt and older files, the arranged video
- * actions menu in the browser and in the player, and the Circle rules. */
+ * value, persistence per profile, corrupt and older files (classic keys of
+ * 1.000.000 included), the arranged video actions menu in the browser and in the
+ * player, and the Circle rule of the main menu. */
 #define main existing_provider_regression
 #include "test_native.c"
 #undef main
@@ -46,36 +47,20 @@ int main(void) {
     reply(0,1,200,"{\"token\":\"abcdefghijklmnopqrstuvwxabcdefghijkl\"}");poll_job(listed);
     assert(last_ok && last_count==2);
 
-    /* Defaults: the browser as it was. */
+    /* Defaults: Afterglow, Circle does nothing on the main menu, the built-in video actions menu. */
     TubeUiPrefs defaults;tube_ui_defaults(&defaults);
-    assert(!memcmp(ui(),&defaults,sizeof defaults) && tube_ui_plain(ui()));
-    /* The Interface screen is a row of YouTube preferences; Search options carries the search rule. */
+    assert(!memcmp(ui(),&defaults,sizeof defaults) && !ui()->scheme && ui()->app_exit==TUBE_UI_EXIT_NONE);
+    /* The Interface screen is a row of YouTube preferences. Its classic rows (scales, card text, corners,
+     * classic colours, Circle on search results) went with the classic browser in 1.000.010. */
     { int found=0;
       for(int page=0;page<4 && !found;++page){p->list_catalog("settings",page,items_cb,NULL);assert(last_ok);found=at("settings:ui")>=0;if(!last_more)break;}
       assert(found && find("Interface")>=0); }
-    show("settings:ui");assert(last_count==TUBE_UI_GROUPS);
-    assert(find("Interface scale: 1x")==0 && find("Video grid scale: 1x")==1 && find("Card title lines: 1")==2 && find("Scroll long titles: Off")==3);
-    assert(find("Title scroll speed: 1x")==4 && find("Multiline subtitles: Off")==5 && find("Rounded card corners: On")==6);
-    assert(find("Theme: Afterglow")==7 && find("Circle on the main menu: Does nothing")==8 && find("Video actions menu")==9);
-    assert(!strcmp(row,"settings:menu") && at("settings:ui:search-exit")<0);
-    show("settings:search");assert(find("Leaving search results: Press Circle once")==last_count-1 && !strcmp(row,"settings:ui:search-exit"));
+    show("settings:ui");assert(last_count==TUBE_UI_GROUPS+1);
+    assert(find("Theme: Afterglow")==0 && find("Circle on the main menu: Does nothing")==1 && find("Video actions menu")==2);
+    assert(!strcmp(row,"settings:menu") && at("settings:ui:search-exit")<0 && at("settings:ui:scale")<0);
+    show("settings:search");assert(at("settings:ui:search-exit")<0);
     /* Every group lists its values with the current one marked, and every value can be chosen. */
     for(int group=0;group<TUBE_UI_GROUPS;++group) {
-        if(group==TUBE_UI_GROUP_SCHEME) {
-            /* Theme: the four themes and the row of the classic colours; the classic schemes are that row's list. */
-            for(int i=TUBE_UI_SCHEMES-1;i>=0;--i) {
-                char id[80],expected[96];snprintf(id,sizeof id,"%s:%d",g_tube_ui_groups[group].id,i);
-                tube_ui_group_label(group,i,expected,sizeof expected);
-                const unsigned revision=tube_ui_revision();
-                const int classic=i>=TUBE_UI_THEMES,slot=classic?i-TUBE_UI_THEMES:i;
-                show(id);assert(ui()->scheme==i && last_count==(classic?TUBE_UI_SCHEMES-TUBE_UI_THEMES:TUBE_UI_THEMES+1));
-                assert(!strcmp(last_items[slot].id,id) && !strcmp(last_items[slot].title,expected));
-                for(int k=0;k<last_count;++k)assert((k==slot)==!strcmp(last_items[k].subtitle,"Selected"));
-                assert(tube_ui_revision()!=revision);            /* the browser restyles itself */
-            }
-            assert(!strcmp(last_items[TUBE_UI_THEMES].id,"settings:ui:scheme:classic") && !strcmp(last_items[TUBE_UI_THEMES].title,"Classic colours"));
-            continue;
-        }
         show(g_tube_ui_groups[group].id);
         const int count=tube_ui_group_count(group),selected=tube_ui_group_selected(ui(),group);
         assert(last_count==count && !strcmp(last_items[selected].subtitle,"Selected"));
@@ -88,85 +73,74 @@ int main(void) {
             char id[80];snprintf(id,sizeof id,"%s:%d",g_tube_ui_groups[group].id,i);
             const unsigned revision=tube_ui_revision();
             show(id);assert(tube_ui_group_selected(ui(),group)==i && last_count==count && !strcmp(last_items[i].subtitle,"Selected"));
-            assert(tube_ui_revision()!=revision);            /* the browser restyles itself */
+            assert(tube_ui_revision()!=revision);            /* the interface takes the change */
         }
         assert(tube_ui_group_selected(ui(),group)==0);
         char id[80];snprintf(id,sizeof id,"%s:%d",g_tube_ui_groups[group].id,selected);show(id);
     }
     assert(!memcmp(ui(),&defaults,sizeof defaults));
-    /* Unlisted values are refused and change nothing. */
-    const char *invalid[]={"settings:ui:scale:19","settings:ui:scale:-1","settings:ui:scale:x","settings:ui:scale:3junk","settings:ui:scale:",
-        "settings:ui:nope","settings:ui:nope:1","settings:ui:grid:13","settings:ui:title-lines:4","settings:ui:scheme:13","settings:ui:scheme:classic:1","settings:ui:scheme:classics","settings:ui:exit:3",
-        "settings:ui:search-exit:2","settings:ui:scale:99999999999999999999","settings:ui:"};
+    /* Theme lists the four themes alone. */
+    show("settings:ui:scheme");assert(last_count==TUBE_UI_THEMES && find("Afterglow")==0 && find("Onyx")==1 && find("Daybreak")==2 &&
+        find("High contrast")==3 && at("settings:ui:scheme:classic")<0);
+    /* Unlisted values, and the rows of the classic browser, are refused and change nothing. */
+    const char *invalid[]={"settings:ui:scheme:4","settings:ui:scheme:-1","settings:ui:scheme:x","settings:ui:scheme:3junk","settings:ui:scheme:",
+        "settings:ui:nope","settings:ui:nope:1","settings:ui:scale:6","settings:ui:grid:1","settings:ui:title-lines:2","settings:ui:rounded:0",
+        "settings:ui:scheme:classic","settings:ui:scheme:classic:1","settings:ui:exit:3","settings:ui:search-exit:1",
+        "settings:ui:scheme:99999999999999999999","settings:ui:"};
     for(unsigned i=0;i<sizeof invalid/sizeof *invalid;++i){refuse(invalid[i]);assert(!memcmp(ui(),&defaults,sizeof defaults));}
     p->list_catalog("settings:ui:nope",1,items_cb,NULL);assert(!last_ok);
 
-    /* Saved per profile under their own names. */
-    show("settings:ui:scale:6");show("settings:ui:grid:8");show("settings:ui:title-lines:2");show("settings:ui:title-scroll:1");
-    show("settings:ui:scroll-speed:3");show("settings:ui:subtitle-lines:1");show("settings:ui:rounded:0");show("settings:ui:scheme:8");
-    show("settings:ui:exit:1");show("settings:ui:search-exit:1");
-    assert(ui()->ui_scale==80 && ui()->grid_scale==125 && ui()->title_lines==3 && ui()->title_scroll==1 && ui()->scroll_speed==25);
-    assert(ui()->subtitle_lines==2 && ui()->square==1 && ui()->scheme==8 && ui()->app_exit==TUBE_UI_EXIT_DOUBLE && ui()->search_exit==1);
-    show("settings:ui");assert(find("Interface scale: 0.8x")==0 && find("Video grid scale: 1.25x")==1 && find("Rounded card corners: Off")==6 &&
-        find("Theme: Dark grey (true black)")==7 && find("Circle on the main menu: Press twice to close ProsperoTube")==8);
+    /* Saved per profile under their own names; the classic keys are no longer written. */
+    show("settings:ui:scheme:3");show("settings:ui:exit:1");
+    assert(ui()->scheme==3 && ui()->app_exit==TUBE_UI_EXIT_DOUBLE);
+    show("settings:ui");assert(find("Theme: High contrast")==0 && find("Circle on the main menu: Press twice to close ProsperoTube")==1);
     cJSON *store=read_store(),*guest=profile_row(store,"guest");assert(guest);
-    assert(cJSON_GetObjectItem(guest,"ui_scale")->valueint==80 && cJSON_GetObjectItem(guest,"video_grid_scale")->valueint==125);
-    assert(cJSON_GetObjectItem(guest,"card_title_lines")->valueint==3 && cJSON_IsTrue(cJSON_GetObjectItem(guest,"card_title_scroll")));
-    assert(cJSON_GetObjectItem(guest,"card_scroll_speed")->valueint==25 && cJSON_IsTrue(cJSON_GetObjectItem(guest,"card_multiline_subtitle")));
-    assert(cJSON_IsTrue(cJSON_GetObjectItem(guest,"card_square_corners")) && !strcmp(cJSON_GetObjectItem(guest,"color_scheme")->valuestring,"dark-grey-oled"));
-    assert(cJSON_GetObjectItem(guest,"app_exit")->valueint==1 && cJSON_IsTrue(cJSON_GetObjectItem(guest,"search_exit_double")));
+    assert(!strcmp(cJSON_GetObjectItem(guest,"color_scheme")->valuestring,"high-contrast") && cJSON_GetObjectItem(guest,"app_exit")->valueint==1);
+    for(const char **key=(const char *[]){"ui_scale","video_grid_scale","card_title_lines","card_title_scroll","card_scroll_speed",
+            "card_multiline_subtitle","card_square_corners","search_exit_double","interface",NULL};*key;++key)
+        assert(!cJSON_GetObjectItem(guest,*key));
     assert(!cJSON_GetObjectItem(guest,"video_menu"));           /* the built-in menu is not written out */
     cJSON_Delete(store);
     TubeUiPrefs chosen=*ui();
     const unsigned before=tube_ui_revision();
     show("library:profile:alice");assert(!memcmp(ui(),&defaults,sizeof defaults) && tube_ui_revision()!=before);
-    show("settings:ui:scheme:7");show("settings:ui:scale:12");
+    show("settings:ui:scheme:1");
     show("library:profile:guest");assert(!memcmp(ui(),&chosen,sizeof chosen));
     p->shutdown();assert(!p->init());assert(!memcmp(ui(),&chosen,sizeof chosen));
-    show("library:profile:alice");assert(ui()->scheme==7 && ui()->ui_scale==110 && ui()->grid_scale==100 && !ui()->app_exit);
+    show("library:profile:alice");assert(ui()->scheme==1 && !ui()->app_exit);
     show("library:profile:guest");
 
-    /* Theme lists the four themes and the row of the classic colours; that row lists the nine classic schemes,
-     * and a choice made in either list shows that list again. */
-    show("settings:ui:scheme");assert(last_count==TUBE_UI_THEMES+1 && find("Afterglow")==0 && find("Onyx")==1 && find("Daybreak")==2 &&
-        find("High contrast")==3 && find("Classic colours: Dark grey (true black)")==4 && !strcmp(row,"settings:ui:scheme:classic"));
-    show("settings:ui:scheme:classic");assert(last_count==TUBE_UI_SCHEMES-TUBE_UI_THEMES && find("Classic ProsperoTube")==0 && find("Teal")==1 &&
-        find("Dark blue (true black)")==8 && find("Afterglow")<0 && ui()->scheme==8);
-    show("settings:ui:scheme:5");assert(ui()->scheme==5 && last_count==TUBE_UI_SCHEMES-TUBE_UI_THEMES && find("Teal")==1);
-    show("settings:ui:scheme:1");assert(ui()->scheme==1 && last_count==TUBE_UI_THEMES+1 && find("Onyx")==1 && find("Classic colours")==4);
-    show("settings:ui:scheme:8");
-    /* A file written before the themes: "default", which every profile that never chose carried, is the first
-     * theme; a classic scheme that was chosen stays chosen. Afterglow is saved under its own name. */
-    chosen=*ui();
-    p->shutdown();store=read_store();guest=profile_row(store,"guest");
-    cJSON_ReplaceItemInObject(guest,"color_scheme",cJSON_CreateString("default"));
-    write_store(store);cJSON_Delete(store);assert(!p->init());
-    assert(!ui()->scheme && !strcmp(g_tube_schemes[ui()->scheme].id,"afterglow") && ui()->ui_scale==chosen.ui_scale);
-    p->shutdown();store=read_store();guest=profile_row(store,"guest");
-    cJSON_ReplaceItemInObject(guest,"color_scheme",cJSON_CreateString("teal-oled"));
-    write_store(store);cJSON_Delete(store);assert(!p->init());
-    assert(ui()->scheme==9 && !strcmp(g_tube_schemes[9].label,"Teal (true black)"));
+    /* Older files: "default" (no theme chosen) and the classic colour schemes of 1.000.000 read as Afterglow;
+     * the classic browser's keys are ignored. Afterglow is saved under its own name. */
+    const char *older[]={"default","teal-oled","classic","dark-grey-mono"};
+    for(unsigned i=0;i<sizeof older/sizeof *older;++i) {
+        p->shutdown();store=read_store();guest=profile_row(store,"guest");
+        cJSON_ReplaceItemInObject(guest,"color_scheme",cJSON_CreateString(older[i]));
+        cJSON_DeleteItemFromObject(guest,"ui_scale");cJSON_AddNumberToObject(guest,"ui_scale",80);
+        cJSON_DeleteItemFromObject(guest,"interface");cJSON_AddStringToObject(guest,"interface","classic");
+        write_store(store);cJSON_Delete(store);assert(!p->init());
+        assert(!ui()->scheme && !strcmp(g_tube_schemes[ui()->scheme].id,"afterglow") && ui()->app_exit==chosen.app_exit);
+    }
     show("settings:ui:scheme:0");
     store=read_store();guest=profile_row(store,"guest");
-    assert(!strcmp(cJSON_GetObjectItem(guest,"color_scheme")->valuestring,"afterglow"));cJSON_Delete(store);
-    show("settings:ui:scheme:8");
+    assert(!strcmp(cJSON_GetObjectItem(guest,"color_scheme")->valuestring,"afterglow") && !cJSON_GetObjectItem(guest,"ui_scale") &&
+           !cJSON_GetObjectItem(guest,"interface"));
+    cJSON_Delete(store);
+    show("settings:ui:scheme:3");
 
     /* Corrupt values fall back one by one; a file without the fields reads as the defaults. */
     p->shutdown();store=read_store();guest=profile_row(store,"guest");
-    cJSON_ReplaceItemInObject(guest,"ui_scale",cJSON_CreateNumber(99));
-    cJSON_ReplaceItemInObject(guest,"video_grid_scale",cJSON_CreateString("big"));
-    cJSON_ReplaceItemInObject(guest,"card_title_lines",cJSON_CreateNumber(2.5));
-    cJSON_ReplaceItemInObject(guest,"card_scroll_speed",cJSON_CreateNumber(27));
     cJSON_ReplaceItemInObject(guest,"color_scheme",cJSON_CreateString("neon"));
-    cJSON_ReplaceItemInObject(guest,"app_exit",cJSON_CreateNumber(7));
     cJSON_DeleteItemFromObject(guest,"video_menu");cJSON_AddItemToObject(guest,"video_menu",cJSON_CreateString("everything"));
     write_store(store);cJSON_Delete(store);assert(!p->init());
-    assert(ui()->ui_scale==100 && ui()->grid_scale==100 && ui()->title_lines==1 && ui()->scroll_speed==10 && !ui()->scheme && !ui()->app_exit);
-    assert(ui()->title_scroll==1 && ui()->subtitle_lines==2 && ui()->square==1 && ui()->search_exit==1);   /* the valid ones stay */
+    assert(!ui()->scheme && ui()->app_exit==TUBE_UI_EXIT_DOUBLE);   /* the valid one stays */
     for(int i=0;i<TUBE_MENU_KEYS;++i)assert(ui()->menu_order[i]==i);
     p->shutdown();store=read_store();guest=profile_row(store,"guest");
-    for(const char **key=(const char *[]){"ui_scale","video_grid_scale","card_title_lines","card_title_scroll","card_scroll_speed",
-            "card_multiline_subtitle","card_square_corners","color_scheme","app_exit","search_exit_double","video_menu",NULL};*key;++key)
+    cJSON_ReplaceItemInObject(guest,"app_exit",cJSON_CreateNumber(7));
+    write_store(store);cJSON_Delete(store);assert(!p->init());
+    assert(!ui()->app_exit);
+    p->shutdown();store=read_store();guest=profile_row(store,"guest");
+    for(const char **key=(const char *[]){"color_scheme","app_exit","video_menu",NULL};*key;++key)
         cJSON_DeleteItemFromObject(guest,*key);
     write_store(store);cJSON_Delete(store);assert(!p->init());
     assert(!memcmp(ui(),&defaults,sizeof defaults));
@@ -257,18 +231,11 @@ int main(void) {
     tube_ui_press_reset();assert(tube_app_exit_press(8200)==TUBE_UI_PRESS_ARMED);
     show("settings:ui:exit:2");assert(tube_app_exit_press(9000)==TUBE_UI_PRESS_NOW);
     show("settings:ui:exit:0");assert(tube_app_exit_press(9100)==TUBE_UI_PRESS_PASS);
-    /* Circle on typed results: one press by default, two when chosen; the two rules do not arm each other. */
-    assert(tube_search_exit_press(10000)==TUBE_UI_PRESS_NOW);
-    show("settings:ui:search-exit:1");show("settings:ui:exit:1");
-    assert(tube_search_exit_press(11000)==TUBE_UI_PRESS_ARMED && tube_app_exit_press(11100)==TUBE_UI_PRESS_ARMED);
-    assert(tube_search_exit_press(11200)==TUBE_UI_PRESS_ARMED && tube_search_exit_press(11300)==TUBE_UI_PRESS_NOW);
-    show("settings:search");assert(find("Leaving search results: Press Circle twice")==last_count-1);
-    show("settings:ui:search-exit:0");show("settings:ui:exit:0");
     /* With one settings set for every profile the preferences are shared. */
     show("settings:ui:scheme:3");show("settings:separate-settings");
     show("library:profile:alice");
     show("settings:ui:scheme:1");show("library:profile:guest");assert(ui()->scheme==1);
     p->shutdown();
-    puts("PASS: interface settings screens, values, persistence per profile, corrupt and older files, arranged video actions menu in browser and player, Circle rules");
+    puts("PASS: interface settings screens, values, persistence per profile, corrupt and older files, arranged video actions menu in browser and player, Circle rule");
     return 0;
 }

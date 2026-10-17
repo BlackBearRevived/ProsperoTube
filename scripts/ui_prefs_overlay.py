@@ -18,8 +18,7 @@ APP_EXIT = '''            // ProsperoTube app exit (extracted by host tests).
 
 
 def apply_ui_prefs_overlay(replace, player, host):
-    # The theme lends its accent to the player controls; with the classic ProsperoTube look EVO's own
-    # theme (Player settings, device-wide) colours them.
+    # The theme lends its accent to EVO's player controls.
     hud = player + "ui_kit/src/evo_hui_osd.cpp"
     replace(hud, '#include "tube_player_extra.h"', '#include "tube_player_extra.h"\n#include "tube_ui_style.h"')
     replace(hud, "void OsdScreen::draw(DrawList &list, const Context &ctx) const\n{\n    const ui::Fonts &fonts = ctx.fonts;",
@@ -27,8 +26,7 @@ def apply_ui_prefs_overlay(replace, player, host):
             "    // ProsperoTube colour scheme HUI.\n"
             "    Palette tube_palette = evo_ctx.palette;\n"
             "    const int tube_scheme = tube_ui_prefs()->scheme;\n"
-            "    if (tube_scheme != TUBE_UI_CLASSIC)\n"
-            "        tube_palette.accent = Color::rgb(g_tube_schemes[tube_scheme].accent);\n"
+            "    tube_palette.accent = Color::rgb(g_tube_schemes[tube_scheme].accent);\n"
             "    const Context ctx{evo_ctx.fonts, evo_ctx.textures, tube_palette, evo_ctx.time};\n"
             "    // End ProsperoTube colour scheme HUI.\n"
             "    const ui::Fonts &fonts = ctx.fonts;")

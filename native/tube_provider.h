@@ -77,7 +77,6 @@ unsigned tube_ui_revision(void);
  * press keeps its earlier meaning), _ARMED (say that a second press acts) or
  * _NOW (close the app; leave the results). */
 int tube_app_exit_press(uint64_t now_ms);
-int tube_search_exit_press(uint64_t now_ms);
 void tube_ui_press_reset(void);
 const char *tube_boot_section(void);
 const char *tube_boot_section_title(void);
