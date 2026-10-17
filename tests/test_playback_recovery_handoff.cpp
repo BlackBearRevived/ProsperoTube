@@ -82,6 +82,7 @@ extern "C" int tube_error_fix_choice(const evo_stream_choice_t*, int) { const in
 extern "C" int tube_recovery_active(void) { return active; }
 extern "C" void tube_recovery_finish(void) { ++finish_count; active=false; }
 extern "C" void tube_set_error(const char* text) { error=text; }
+extern "C" void tube_media_open_note(const char*, const char*, int) {}   /* #8: the start is logged by its form */
 static void chosen(const char*, const evo_stream_choice_t* choice) { assert(!tube_background_play_active()); ++chosen_count; chosen_url=choice->url; }
 static void evo_bt(const char*, ...) {}
 static void toast(const char*, const char*) {}
