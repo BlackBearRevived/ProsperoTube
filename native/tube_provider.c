@@ -7689,6 +7689,27 @@ int tube_caption_track_translation_for(const char *tag) {
     }
     return loose;
 }
+/* 2 = the same tag, 1 = the same language first named ("en-GB" for "en"), 0 = another. */
+static int caption_language_match(const char *language, const char *tag) {
+    if (!*language || !*tag) return 0;
+    if (!strcasecmp(language, tag)) return 2;
+    const size_t base = strcspn(tag, "-_");
+    return strcspn(language, "-_") == base && !strncasecmp(language, tag, base);
+}
+int tube_caption_track_preferred(const char *interface_language) {
+    int best = -1, rank = 0, human = -1;
+    for (int i = 0; i < tube_caption_track_count(); ++i) {
+        if (tube_caption_track_translated(i)) continue;
+        const int match = caption_language_match(g_caption_tracks[i].language, g_language);
+        const int automatic = tube_caption_track_automatic(i);
+        if (!automatic && human < 0) human = i;
+        const int r = !automatic ? (match ? 4 + match : 0) : 2 + match;
+        if (r > rank) { rank = r; best = i; }
+    }
+    if (best >= 0) return best;
+    const int translation = tube_caption_track_translation_for(interface_language);
+    return translation >= 0 ? translation : human;
+}
 unsigned tube_caption_revision(void) { return g_caption_revision; }
 unsigned tube_caption_selection(void) { return caption_scope() ? g_selection_serial : 0; }
 void tube_caption_switch_cancel(void) {

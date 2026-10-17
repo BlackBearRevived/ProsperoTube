@@ -5426,6 +5426,18 @@
    ]
   },
   {
+   "source": "OFF",
+   "context": [
+    "toast"
+   ]
+  },
+  {
+   "source": "ON",
+   "context": [
+    "toast"
+   ]
+  },
+  {
    "source": "OPTIONS",
    "context": [
     "document"
@@ -7631,6 +7643,12 @@
   },
   {
    "source": "STREAM STOPPED",
+   "context": [
+    "toast"
+   ]
+  },
+  {
+   "source": "SUBTITLES",
    "context": [
     "toast"
    ]

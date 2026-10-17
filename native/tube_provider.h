@@ -109,6 +109,11 @@ int tube_caption_track_translated(int index);
  * takes "pt"); -1 when there is none. */
 const char *tube_caption_track_target(int index);
 int tube_caption_track_translation_for(const char *tag);
+/* The track the Up toggle turns on when none is loaded, as "Automatic captions" ranks them
+ * (human captions preferred): a human track in the caption language, else YouTube's automatic
+ * track (the one in that language first), else the translation into the interface language,
+ * else another human track; -1 when there is none. */
+int tube_caption_track_preferred(const char *interface_language);
 /* "Remember subtitles per channel": whether captions start for this video
  * (the choice remembered for its channel, else the profile's setting), and
  * the player's report of captions turned on or off while watching it.

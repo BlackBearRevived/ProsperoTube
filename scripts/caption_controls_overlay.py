@@ -118,6 +118,22 @@ void SubtitlePickerScreen::navigate(int delta) {''')
     if (entry.trackId == kAutoSyncTrack) {''')
     replace(picker, '        prospero_secondary_subtitle_select(PROSPERO_SECONDARY_NONE);',
         '        tube_caption_secondary_clear();\n        prospero_secondary_subtitle_select(PROSPERO_SECONDARY_NONE);')
+    # Up (both interfaces): with no track loaded, captions turn on with the preferred YouTube
+    # track, automatic and translated ones included, instead of "no supported text track".
+    screen = player + 'core/src/screens/PlayerScreen.cpp'
+    replace(screen, '#include "tube_phone.h"\n', '#include "tube_phone.h"\n#include "tube_i18n.h"\n')
+    replace(screen, '''            prospero_subtitle_toggle();
+            toast("SUBTITLES", prospero_subtitle_enabled ? "ON" : "OFF");''', '''            // ProsperoTube Up captions (extracted by host tests).
+            char tubeVideo[12]{};
+            const int tubeTrack = !prospero_subtitle_enabled && prospero_subtitle_count <= 0 && !tube_phone_owns_media() &&
+                tube_phone_video(playback->getCurrentFilePath().c_str(), tubeVideo) ? tube_caption_track_preferred(tube_i18n_language()) : -1;
+            if (tubeTrack >= 0 && tube_caption_switch_begin(tube_caption_track_language(tubeTrack), 0, 0)) {
+                toast("SUBTITLES", "Loading...");   /* the player's caption tick applies it and names the language */
+                return true;
+            }
+            // End ProsperoTube Up captions.
+            prospero_subtitle_toggle();
+            toast("SUBTITLES", prospero_subtitle_enabled ? "ON" : "OFF");''')
     replace(picker, '    StatefulScreen::update(deltaMs);', '''    StatefulScreen::update(deltaMs);
     if (m_tubeRevision != tube_caption_revision() || m_tubeTracks != tube_caption_track_count() ||
         m_tubeEnabled != (prospero_subtitle_enabled != 0)) {
