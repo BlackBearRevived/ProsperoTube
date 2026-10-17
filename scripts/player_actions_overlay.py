@@ -400,33 +400,6 @@ def _dimming(replace, player):
         // End ProsperoTube screen dimming.''')
     replace(app, '                       evo_rmlui_provider_needs_frame() || (jb_repaint > 0);',
             '                       evo_rmlui_provider_needs_frame() || (jb_repaint > 0) || tubeDimChanged;')
-    ui = player + 'ui_rml/src/evo_rmlui_provider.cpp'
-    replace(ui, '#include "evo_net.h"   /* evo_failure_reason */', '#include "evo_net.h"   /* evo_failure_reason */\n#include "tube_player_extra.h"')
-    replace(ui, 'void EvoRmlProviderHost::Tick()\n{\n    if (!IsOpen()) return;\n', '''void EvoRmlProviderHost::Tick()
-{
-    if (!IsOpen()) return;
-    // ProsperoTube screen dimming
-    if (m_provider_id == "youtube" && m_doc) {
-        static int dim_shown = -1;
-        static const void* dim_document = nullptr;
-        const int percent = tube_extra_dim_percent();
-        if (percent != dim_shown || dim_document != m_doc) {
-            if (Rml::Element* dim = m_doc->GetElementById("tube-dim")) {
-                char value[16];
-                std::snprintf(value, sizeof value, "#000000%02x", percent * 255 / 100);
-                dim->SetProperty("background-color", value);
-                dim->SetClass("shown", percent > 0);
-            }
-            dim_shown = percent; dim_document = m_doc; m_dirty = true;
-        }
-    }
-    // End ProsperoTube screen dimming
-''')
-    replace(player + 'assets/rml/youtube.rml', '</body>',
-            '    <!-- Screen dimming while idle: black at the chosen strength over the whole screen -->\n    <div id="tube-dim"></div>\n</body>')
-    replace(player + 'assets/rml/youtube.rcss', 'body { margin: 0;',
-            '#tube-dim { display: none; position: absolute; left: 0; top: 0; width: 1920dp; height: 1080dp; z-index: 100; background-color: #000000; }\n'
-            '#tube-dim.shown { display: block; }\nbody { margin: 0;')
 
 
 def apply_player_actions_overlay(replace, player):

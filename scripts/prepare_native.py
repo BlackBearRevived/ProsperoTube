@@ -70,6 +70,7 @@ def main():
         "core/include/evo/interfaces/IPlaybackController.hpp", "core/include/evo/services/PlaybackController.hpp",
         "core/include/evo/services/SettingsService.hpp",
         "ui_kit/src/evo_hui_osd.cpp", "ui_kit/src/evo_hui_modals.cpp", "ui_rml/src/evo_rmlui_app.cpp",
+        "ui_kit/src/evo_hui_app.cpp", "ui_kit/include/evo_hui.h",
         "ui_rml/src/evo_rmlui_render_agc.cpp", "media/src/evo_stream_io.c", "media/include/evo_stream_io.h", "media/src/evo_direct_mem.c",
         "media/include/evo_direct_mem.h", "ui_kit/src/hui_agc_batch.cpp", "ui_kit/include/hui_agc_batch.hpp",
         "assets/rml/playback.rml", "assets/rml/playback.rcss",
@@ -101,10 +102,11 @@ def main():
     for name in ("cJSON.c", "cJSON.h"):
         target = "addons/src" if name.endswith(".c") else "addons/include"
         shutil.copyfile(ROOT / "native/vendor/cJSON" / name, WORK / player / target / name)
+    # The page the provider screen shows only when the Afterglow interface cannot draw (Retry, Exit).
     for name in ("youtube.rml", "youtube.rcss"):
         shutil.copyfile(ROOT / "native" / name, WORK / player / "assets/rml" / name)
-    # The mark of the browser header and of About (scripts/bake_mark.py): next to the document, where its
-    # <img> names it, and among the icons, where both renderers find a bundled picture by its file name.
+    # The mark of the page shown when Afterglow cannot draw and of About (scripts/bake_mark.py): next to the
+    # document, where its <img> names it, and among the icons, where both renderers find a bundled picture.
     for name in ("tube-mark.png", "tube-mark-large.png"):
         for folder in ("assets/rml", "assets/icons"):
             (WORK / player / folder).mkdir(parents=True, exist_ok=True)
@@ -474,10 +476,8 @@ static void run_command(const char *line)
     apply_player_extra_overlay(replace, player)
     from settings_batch_overlay import apply_settings_batch_overlay
     apply_settings_batch_overlay(replace, player, host)
-    # Local backups are part of the provider; the QR screen extends every review layout, so it comes last.
+    # Local backups are part of the provider.
     replace(player + "Makefile", "    addons/src/tube_player_extra.c", "    addons/src/tube_player_extra.c \\\n    addons/src/tube_backup.c")
-    from qr_overlay import apply_qr_overlay
-    apply_qr_overlay(replace, player, WORK, ROOT)
     # The built-in service: host calls always (they ask the provider's mode at
     # run time), its sources and data only in a TUBE_EMBEDDED_SERVICE=1 package.
     from refused_media_overlay import apply_refused_media_overlay
@@ -494,16 +494,12 @@ static void run_command(const char *line)
     # Seek-preview thumbnails extend the finished player controls.
     from seek_preview_overlay import apply_seek_preview_overlay
     apply_seek_preview_overlay(replace, player)
-    # Interface preferences restyle the finished browser host, so they follow the other overlays.
+    # Circle on the main menu and the theme's accent on the player controls.
     from ui_prefs_overlay import apply_ui_prefs_overlay
     apply_ui_prefs_overlay(replace, player, host)
-    from settings_pages_overlay import apply_settings_pages_overlay
-    apply_settings_pages_overlay(replace, player)
-    from feed_prefetch_overlay import apply_feed_prefetch_overlay
-    apply_feed_prefetch_overlay(replace, player)
     from live_dvr_overlay import apply_live_dvr_overlay
     apply_live_dvr_overlay(replace,player,host)
-    # Interface localization marks the finished browser document, so it follows every other overlay.
+    # Interface localization: the module, toasts and the kit's text hook.
     from i18n_overlay import apply_i18n_overlay
     apply_i18n_overlay(replace, player, WORK, ROOT)
     # The Afterglow interface: sources, fonts and its three hooks in EVO (scripts/afterglow_overlay.py).

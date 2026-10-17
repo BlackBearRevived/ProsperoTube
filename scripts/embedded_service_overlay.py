@@ -111,13 +111,6 @@ def apply_package(replace, player, work, root):
     notices = work / player / "assets/prosperotube-notices"
     for name, shipped in NOTICES.items():
         shutil.copyfile(root / "native/licenses" / name, notices / shipped)
-    # Words on screen that name the companion.
-    rml = player + "assets/rml/youtube.rml"
-    replace(rml, "Connecting to your companion… Circle to cancel.", "Loading… Circle to cancel.")
-    replace(rml, "Square to search. Triangle saves a video. Options pairs your companion.", "Square to search. Triangle saves a video.")
-    replace(rml, '            <button id="tv-card-setup-url" class="tv-setup-card" data-if="!discussion" data-event-click="setup_url()">PAIR COMPANION</button>\n', "")
-    replace(rml, '            <span class="tube-key">HOLD L3</span> Voice search (experimental)\n', "")
-    replace(rml, '            <span class="tube-key">OPTIONS</span> Companion\n', "")
 
 
 def retire_stale_objects(work, player):

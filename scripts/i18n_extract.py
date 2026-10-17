@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "native/i18n/template.json"
 MANUAL = ROOT / "native/i18n/patterns.json"
 sys.path.insert(0, str(ROOT / "scripts"))
-from i18n_overlay import rml_texts  # noqa: E402  (the same rule marks and extracts browser texts)
+from i18n_overlay import rml_texts  # noqa: E402  (the texts overlays put into EVO's documents)
 
 # Calls whose literal arguments never reach the screen.
 SILENT = {
@@ -391,8 +391,7 @@ def collect():
                         collector.add(text, "document")
                 if '"' in node.value and re.search(r"[;(]", node.value):
                     collector.c_text(node.value, "kit")
-    for text in rml_texts((ROOT / "native/youtube.rml").read_text(encoding="utf-8")):
-        collector.add(text, "document")
+    # native/youtube.rml is the page shown only when the interface cannot draw: English, not extracted.
     afterglow_texts(collector, PROBLEMS)
     if MANUAL.exists():
         for entry in json.loads(MANUAL.read_text(encoding="utf-8")):

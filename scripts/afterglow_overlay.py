@@ -44,6 +44,30 @@ RENDER = '''int evo_hui_render_afterglow(int width, int height)
     return 1;
 }
 
+/* ProsperoTube: the kit did not start, so the Afterglow interface cannot draw and the provider screen
+ * shows native/youtube.rml. A retry lets the next frame try to start the kit again. */
+int evo_hui_afterglow_unavailable(void)
+{
+    return kit().state == Kit::failed ? 1 : 0;
+}
+
+void evo_hui_afterglow_retry(void)
+{
+    Kit &k = kit();
+    if (k.state == Kit::failed)
+        k.state = Kit::untried;
+}
+
+'''
+
+# The page shown when the kit did not start (native/youtube.rml) takes the pad: never a screen without a way on.
+FALLBACK = '''    // ProsperoTube: the Afterglow interface could not start (the kit is down). The page that says so
+    // (native/youtube.rml) takes the pad: Cross tries again, Circle closes ProsperoTube.
+    if (!m_streamPick && m_providerId == "youtube" && evo_hui_afterglow_unavailable()) {
+        if (pressed & PadButtons::Cross) evo_hui_afterglow_retry();
+        else if (pressed & PadButtons::Circle) Application::getInstance().requestSoftClose();
+        return true;
+    }
 '''
 
 FOCUS = '''    Kit &k = kit();
@@ -249,14 +273,16 @@ def apply(root, work, replace, player):
         replace(app, "const char *evo_hui_dev_focus_json(const char **screen_doc)\n{\n    Kit &k = kit();\n",
                 "const char *evo_hui_dev_focus_json(const char **screen_doc)\n{\n" + FOCUS)
         replace(player + "ui_kit/include/evo_hui.h", "int  evo_hui_render_provider(int width, int height);",
-                "int  evo_hui_render_provider(int width, int height);\n/* ProsperoTube: the Afterglow interface, when it is on; 0 = the classic browser draws. */\n"
-                "int  evo_hui_render_afterglow(int width, int height);")
+                "int  evo_hui_render_provider(int width, int height);\n/* ProsperoTube: the Afterglow interface; 0 = the kit is down and the provider screen shows the page that\n"
+                " * says so (native/youtube.rml). */\nint  evo_hui_render_afterglow(int width, int height);\n"
+                "/* ProsperoTube: 1 = the kit did not start; a retry lets the next frame try again. */\n"
+                "int  evo_hui_afterglow_unavailable(void);\nvoid evo_hui_afterglow_retry(void);")
 
     # ---- the provider screen: the interface draws instead of the document, and can offer a video ----
     screen = player + "ui_rml/src/evo_rmlui_provider.cpp"
     if "evo_hui_render_afterglow" not in (work / screen).read_text(encoding="utf-8"):
         replace(screen, '    if (m_provider_id != "youtube" && (m_bundle_version == "embedded" || m_using_fallback) && RenderKit(width, height))\n        return true;\n',
-                '    /* ProsperoTube: the Afterglow interface, when the profile chose it, draws the YouTube provider. */\n'
+                '    /* ProsperoTube: the Afterglow interface draws the YouTube provider; the document only when the kit is down. */\n'
                 '    if (m_provider_id == "youtube" && evo_hui_render_afterglow(width, height)) {\n'
                 '        EvoRmlApp::Instance().NoteExternalDraw();\n        return true;\n    }\n'
                 '    if (m_provider_id != "youtube" && (m_bundle_version == "embedded" || m_using_fallback) && RenderKit(width, height))\n        return true;\n')
@@ -271,8 +297,8 @@ def apply(root, work, replace, player):
     host = player + "core/src/screens/ProviderHostScreen.cpp"
     if "tube_afterglow_shown" not in (work / host).read_text(encoding="utf-8"):
         replace(host, "    if (m_streamPick) {\n        const int n = g_pending.choice_count;",
-                PAD + "    if (m_streamPick) {\n        const int n = g_pending.choice_count;")
-        replace(host, '#include "tube_provider.h"', '#include "tube_provider.h"\n#include "tube_afterglow.h"', count=1)
+                FALLBACK + PAD + "    if (m_streamPick) {\n        const int n = g_pending.choice_count;")
+        replace(host, '#include "tube_provider.h"', '#include "tube_provider.h"\n#include "tube_afterglow.h"\n#include "evo_hui.h"', count=1)
     # ---- typed text: while the interface is on screen its own sheet takes it (Data::act(row, text)),
     # so the classic browser leaves the provider's prompt alone ----
     if "!tube_afterglow_shown() && tube_take_playlist_prompt" not in (work / host).read_text(encoding="utf-8"):

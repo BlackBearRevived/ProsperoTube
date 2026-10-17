@@ -54,15 +54,16 @@ assert host.count('tube_error_fix_relaxed() ? tube_error_fix_choice(choices, cou
 assert host.index('// ProsperoTube player browse request') < host.index('    evo_provider_selection_t sel;\n    evo_provider_item_t queued;')
 assert browser.count('void EvoRmlProviderHost::PushFolder(const char* parent, const char* title)') == 1
 # Dimming: input is taken before any screen sees it, the level is decided once a
-# frame ahead of the redraw decision, and each surface has its black layer.
+# frame ahead of the redraw decision, and each player surface has its black layer (the classic browser's
+# went with it in 1.000.010).
 assert app.index('// ProsperoTube screen dimming input.') < app.index('// ProsperoTube screen dimming: one idle clock') < \
     app.index('|| (jb_repaint > 0) || tubeDimChanged;')
-for name, marker in (('assets/rml/playback.rml', '<div id="tube-dim"></div>\n</body>'), ('assets/rml/youtube.rml', '<div id="tube-dim"></div>\n</body>'),
-                     ('assets/rml/playback.rcss', '#tube-dim.shown {'), ('assets/rml/youtube.rcss', '#tube-dim.shown {'),
+for name, marker in (('assets/rml/playback.rml', '<div id="tube-dim"></div>\n</body>'),
+                     ('assets/rml/playback.rcss', '#tube-dim.shown {'),
                      ('ui_kit/src/evo_hui_osd.cpp', '// ProsperoTube screen dimming HUI.'),
-                     ('ui_rml/src/evo_rmlui_app.cpp', 'dim->SetClass("shown", percent > 0);'),
-                     ('ui_rml/src/evo_rmlui_provider.cpp', 'dim->SetClass("shown", percent > 0);')):
+                     ('ui_rml/src/evo_rmlui_app.cpp', 'dim->SetClass("shown", percent > 0);')):
     assert (evo / name).read_text().count(marker) == 1, name
+assert 'tube-dim' not in (evo / 'assets/rml/youtube.rml').read_text()
 PY
 flags=(-O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer
        -I"${root}/native" -I"${root}/native/vendor/cJSON" -I"${work}/projects/evoplayer/addons/include")

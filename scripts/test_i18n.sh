@@ -13,25 +13,19 @@ import sys
 root = sys.argv[1]
 report = json.loads(subprocess.check_output([sys.executable, root + "/scripts/i18n_build.py", "--report", "--check"], text=True))
 assert len(report) >= 21, "catalogs are missing"
-# Every catalog covers the Afterglow interface as well as the Classic interface.
+# Every catalog covers the Afterglow interface and the provider's texts.
 for row in report:
     print(f"{row['tag']:6} {row['name']:22} {row['coverage']:6.2f}%  missing {row['missing']}  (Afterglow: {row['missing_afterglow']} of {row['afterglow']})  stale {row['stale']}")
     held = row["coverage"]
     assert not row["missing_afterglow"] and not row["forms"], f"{row['tag']}: Afterglow texts or plural forms are missing"
     assert held >= 99.0 and not row["stale"], f"{row['tag']}: the catalog does not cover the template"
-# The same rule marks and extracts the texts of the browser document.
+# The rule that finds the texts overlays put into EVO's documents; the page shown when Afterglow cannot
+# draw (native/youtube.rml) stays English and out of the catalogs (1.000.010).
 sys.path.insert(0, root + "/scripts")
-from i18n_overlay import rml_localize, rml_texts
-document = open(root + "/native/youtube.rml", encoding="utf-8").read()
-texts = rml_texts(document)
-marked = rml_localize(document)
-assert len(texts) > 30 and "Nothing here yet" in texts and "ProsperoTube" not in texts and "PT" not in texts
-assert marked.count("| tr(i18n) }}") >= len(texts) and rml_texts(marked) == [] and rml_localize(marked) == marked
-assert "{{ 'Nothing here yet' | tr(i18n) }}" in marked and "{{ breadcrumb }}" in marked and "{{ row.title }}" in marked
-assert rml_localize("<p>It's here</p>") == "<p>{{ 'It\\'s here' | tr(i18n) }}</p>"
-assert rml_localize("<p>  Two\n   lines </p>") == "<p>  {{ 'Two lines' | tr(i18n) }} </p>"
-template = {entry["source"] for entry in json.load(open(root + "/native/i18n/template.json", encoding="utf-8"))["strings"]}
-assert all(text in template for text in texts)
+from i18n_overlay import rml_texts
+assert rml_texts("<p>  Two\n   lines </p><b>{{ row.title }}</b><i>ProsperoTube</i>") == ["Two lines"]
+extract = open(root + "/scripts/i18n_extract.py", encoding="utf-8").read()
+assert '(ROOT / "native/youtube.rml")' not in extract
 PY
 work="$(python3 "${root}/scripts/prepare_native.py")"
 evo="${work}/projects/evoplayer"

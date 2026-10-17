@@ -35,4 +35,17 @@ assert "tube_select_playlist_context(g_pending.item_id,g_pending.playback_playli
 assert "g_pending.playback_index=sel.playback_index; g_pending.playback_scope=sel.playback_scope;" in start
 take = part(mount, 'extern "C" int tube_afterglow_take_play(', "\n}\n")
 assert "video.playlist" in take and "video.playlist_index" in take and "video.playlist_scope" in take
-print("PASS: the Afterglow hand-over carries the list a video was chosen from into the provider screen's selection")
+# Without the kit the interface cannot draw: the page that says so takes the pad (Cross retries, Circle closes),
+# ahead of the interface's own pad, and the kit can be asked to start again.
+fallback = part(host, "    // ProsperoTube: the Afterglow interface could not start", "    // ProsperoTube Afterglow: while the interface of the kit is on screen")
+assert 'm_providerId == "youtube" && evo_hui_afterglow_unavailable()' in fallback and "return true;" in fallback
+assert "evo_hui_afterglow_retry();" in fallback and "requestSoftClose();" in fallback
+assert host.index(fallback) < host.index("    if (!m_streamPick && tube_afterglow_shown()) {")
+kit = (player / "ui_kit/src/evo_hui_app.cpp").read_text()
+for needed in ("int evo_hui_afterglow_unavailable(void)", "return kit().state == Kit::failed ? 1 : 0;", "k.state = Kit::untried;",
+               "    if (!k.start())\n        return 0;"):
+    assert needed in kit, needed
+assert "int  evo_hui_afterglow_unavailable(void);" in (player / "ui_kit/include/evo_hui.h").read_text()
+page = (player / "assets/rml/youtube.rml").read_text()
+assert "The interface could not start" in page and "Try again" in page and "Close ProsperoTube" in page
+print("PASS: the Afterglow hand-over carries the list a video was chosen from into the provider screen's selection; the page without the kit retries or closes")

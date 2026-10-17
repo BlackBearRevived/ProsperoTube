@@ -298,8 +298,7 @@
   {
    "source": "Actions",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -758,14 +757,7 @@
    "source": "Back",
    "context": [
     "afterglow",
-    "document",
     "kit"
-   ]
-  },
-  {
-   "source": "Back / cancel pending sign-in",
-   "context": [
-    "document"
    ]
   },
   {
@@ -778,12 +770,6 @@
    "source": "Back to Settings",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Back without submitting",
-   "context": [
-    "document"
    ]
   },
   {
@@ -1337,7 +1323,6 @@
    "source": "Chat replay",
    "context": [
     "afterglow",
-    "document",
     "kit"
    ]
   },
@@ -1430,8 +1415,7 @@
   {
    "source": "Choose",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -1861,14 +1845,7 @@
   {
    "source": "Comments",
    "context": [
-    "afterglow",
-    "document"
-   ]
-  },
-  {
-   "source": "Comments / live chat",
-   "context": [
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -1910,8 +1887,7 @@
   {
    "source": "Companion",
    "context": [
-    "browser",
-    "document"
+    "browser"
    ]
   },
   {
@@ -1945,12 +1921,6 @@
    ]
   },
   {
-   "source": "Confirm account change",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Confirm for YouTube profile",
    "context": [
     "browser"
@@ -1966,12 +1936,6 @@
    "source": "Connecting",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Connecting to your companion… Circle to cancel.",
-   "context": [
-    "document"
    ]
   },
   {
@@ -3039,12 +3003,6 @@
    ]
   },
   {
-   "source": "Favorite",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Favorites",
    "context": [
     "browser"
@@ -3148,12 +3106,6 @@
    "source": "Fix playback errors",
    "context": [
     "browser"
-   ]
-  },
-  {
-   "source": "Follow",
-   "context": [
-    "document"
    ]
   },
   {
@@ -3392,12 +3344,6 @@
    "context": [
     "browser",
     "toast"
-   ]
-  },
-  {
-   "source": "HOLD L3",
-   "context": [
-    "document"
    ]
   },
   {
@@ -4094,8 +4040,7 @@
   {
    "source": "LIVE",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -4428,12 +4373,6 @@
    ]
   },
   {
-   "source": "Loading… Circle to cancel.",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Local backups, automatic backup and subscriptions import",
    "context": [
     "browser"
@@ -4643,12 +4582,6 @@
    "source": "More comments could not be loaded.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "More replay messages",
-   "context": [
-    "document"
    ]
   },
   {
@@ -4943,12 +4876,6 @@
    "source": "No code to scan",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "No comments returned. Circle to return. R3 changes comment sorting.",
-   "context": [
-    "document"
    ]
   },
   {
@@ -5252,8 +5179,7 @@
   {
    "source": "Nothing here yet",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -5363,12 +5289,6 @@
    "source": "ON",
    "context": [
     "toast"
-   ]
-  },
-  {
-   "source": "OPTIONS",
-   "context": [
-    "document"
    ]
   },
   {
@@ -5515,8 +5435,7 @@
    "source": "Open channel",
    "context": [
     "afterglow",
-    "browser",
-    "document"
+    "browser"
    ]
   },
   {
@@ -5684,12 +5603,6 @@
    ]
   },
   {
-   "source": "PAIR COMPANION",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "PAUSED",
    "context": [
     "toast"
@@ -5752,14 +5665,7 @@
   {
    "source": "Page",
    "context": [
-    "afterglow",
-    "document"
-   ]
-  },
-  {
-   "source": "Page / replay time",
-   "context": [
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -6328,12 +6234,6 @@
    ]
   },
   {
-   "source": "Press Circle again to leave the results",
-   "context": [
-    "toast"
-   ]
-  },
-  {
    "source": "Press Circle once",
    "context": [
     "browser"
@@ -6553,8 +6453,7 @@
   {
    "source": "Queue",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -6597,12 +6496,6 @@
    "source": "RESUMED",
    "context": [
     "toast"
-   ]
-  },
-  {
-   "source": "Rate comment",
-   "context": [
-    "document"
    ]
   },
   {
@@ -7221,8 +7114,7 @@
   {
    "source": "Replies",
    "context": [
-    "afterglow",
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -7496,12 +7388,6 @@
    ]
   },
   {
-   "source": "SEARCH",
-   "context": [
-    "toast"
-   ]
-  },
-  {
    "source": "SECONDARY CAPTIONS",
    "context": [
     "toast"
@@ -7635,18 +7521,6 @@
    ]
   },
   {
-   "source": "Scan the code with a phone camera, or type the address shown.",
-   "context": [
-    "status"
-   ]
-  },
-  {
-   "source": "Scan with a phone camera, or open",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Science",
    "context": [
     "browser"
@@ -7692,26 +7566,7 @@
   {
    "source": "Scroll",
    "context": [
-    "afterglow",
-    "document"
-   ]
-  },
-  {
-   "source": "Scroll comment",
-   "context": [
-    "document"
-   ]
-  },
-  {
-   "source": "Scroll description",
-   "context": [
-    "document"
-   ]
-  },
-  {
-   "source": "Scroll details",
-   "context": [
-    "document"
+    "afterglow"
    ]
   },
   {
@@ -7721,17 +7576,10 @@
    ]
   },
   {
-   "source": "Scroll message",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Search",
    "context": [
     "afterglow",
     "browser",
-    "document",
     "kit"
    ]
   },
@@ -8941,18 +8789,6 @@
    ]
   },
   {
-   "source": "Square to search. Triangle saves a video.",
-   "context": [
-    "document"
-   ]
-  },
-  {
-   "source": "Square to search. Triangle saves a video. Options pairs your companion.",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Sri Lanka",
    "context": [
     "browser"
@@ -8975,12 +8811,6 @@
    "source": "Start over",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Status checked automatically",
-   "context": [
-    "document"
    ]
   },
   {
@@ -9254,12 +9084,6 @@
    "source": "TOP CHAT",
    "context": [
     "browser",
-    "document"
-   ]
-  },
-  {
-   "source": "TOUCHPAD",
-   "context": [
     "document"
    ]
   },
@@ -10315,12 +10139,6 @@
    ]
   },
   {
-   "source": "This link is too long for a QR code. Type the address shown.",
-   "context": [
-    "status"
-   ]
-  },
-  {
    "source": "This list could not be loaded",
    "context": [
     "afterglow"
@@ -10574,18 +10392,6 @@
    ]
   },
   {
-   "source": "Top / live",
-   "context": [
-    "document"
-   ]
-  },
-  {
-   "source": "Top / newest",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Top chat",
    "context": [
     "afterglow",
@@ -10614,12 +10420,6 @@
    "source": "Total duration",
    "context": [
     "browser"
-   ]
-  },
-  {
-   "source": "Touchpad",
-   "context": [
-    "document"
    ]
   },
   {
@@ -11396,12 +11196,6 @@
    ]
   },
   {
-   "source": "Voice search (experimental)",
-   "context": [
-    "document"
-   ]
-  },
-  {
    "source": "Volume down / up",
    "context": [
     "browser"
@@ -11417,12 +11211,6 @@
    "source": "Volume up to 300%, auto volume and sound delay",
    "context": [
     "browser"
-   ]
-  },
-  {
-   "source": "WATCHED",
-   "context": [
-    "document"
    ]
   },
   {
@@ -11465,12 +11253,6 @@
    "source": "Waiting for your approval",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "Watch / open",
-   "context": [
-    "document"
    ]
   },
   {
