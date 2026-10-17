@@ -14,3 +14,4 @@ cc -std=c11 -D_DEFAULT_SOURCE -Dclock_gettime=tube_test_clock_gettime -O1 -g -Wa
   -o "${root}/build/tests/test_caption_auto_tracks"
 ASAN_OPTIONS=detect_leaks=1 "${root}/build/tests/test_caption_auto_tracks"
 python3 "${root}/scripts/test_caption_auto_tracks.py"
+python3 "${root}/scripts/test_caption_up_toggle.py"

@@ -374,7 +374,10 @@ export class Library {
           throw new LibraryError('account_required', 'Sign in to the selected account first.', 401);
         requireId(input.id, videoId);
       }
-      return this.chats.execute(input, owner, input.action === 'live_chat' ? await this.client(owner, where) : null);
+      // A TV sign-in opens a chat through the Guest session (its own answers /next in the
+      // TV layout, which youtubei.js cannot read); a message is still sent as the account.
+      const own = input.action === 'live_chat' ? await this.client(owner, where) : null;
+      return this.chats.execute(input, owner, own, own && profile.oauth ? await this.client('guest', where) : own);
     }
     const privateActions = new Set(['subscriptions', 'history', 'library', 'playlists', 'watch_later',
       'like', 'dislike', 'unrate', 'subscribe', 'unsubscribe', 'playlist_create', 'playlist_add',
@@ -421,8 +424,12 @@ export class Library {
       return { ...this.page(owner, 'catalog', feed, null, '', opened.indexed ? input.channel : '', 0, false, '', extra), channel: opened.info };
     }
     if (input.action === 'search_suggestions') return searchSuggestions(client, input, LibraryError);
-    if (input.action === 'description') return videoDescription(client, input, LibraryError);
-    if (input.action === 'video_details') return videoDetails(client, input, LibraryError, imageUrl);
+    // Public video facts of a TV sign-in come from the Guest session: its own player answer
+    // names no video and its /next answer is in the TV layout youtubei.js cannot read.
+    if (input.action === 'description' || input.action === 'video_details') {
+      const reader = profile.oauth ? await this.client('guest', where) : client;
+      return input.action === 'description' ? videoDescription(reader, input, LibraryError) : videoDetails(reader, input, LibraryError, imageUrl);
+    }
     if (input.action === 'stream_reminder') return this.reminders.run(owner, client, input);
     if (input.action === 'playlist_order') return this.playlistOrders.run(owner, client, input);
     if (['comment_post', 'comment_reply'].includes(input.action)) return this.commentPosts.run(owner, client, input);
@@ -515,11 +522,15 @@ export class Library {
         extra.video = (node, item) => this.feedback.decorate(owner, node, item);
     } else switch (input.action) {
       case 'home': feed = this.homeCatalog.root(owner,await client.getHomeFeed(),client,true,!flags || flags.has('watched_home')); break;
+      // A TV sign-in's own session answers watch-next in the TV layout, which
+      // youtubei.js cannot read (getInfo threw a TypeError): related videos are
+      // public, so a TV sign-in reads them, their filters and pages as Guest.
       case 'suggestions': {
-        const info=await client.getInfo(input.id);
+        const reader=profile.oauth ? await this.client('guest', where) : client;
+        const info=await reader.getInfo(input.id);
         if(info?.basic_info?.id!==input.id)
           throw new LibraryError('upstream_format','YouTube returned suggestions for a different video.',502);
-        feed=this.suggestionFilters.root(owner,info,client);break;
+        feed=this.suggestionFilters.root(owner,info,reader);break;
       }
       // A TV sign-in's own session answers a search in the TV layout, which the
       // search reader does not know: every search of a signed-in profile came back

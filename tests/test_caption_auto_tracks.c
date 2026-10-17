@@ -56,6 +56,8 @@ int main(void) {
     assert(tube_caption_track_translation_for("zh-Hans") == 3 && tube_caption_track_translation_for("ZH-hans") == 3);
     assert(tube_caption_track_translation_for("en") == -1 && tube_caption_track_translation_for("") == -1);
     assert(tube_caption_track_translation_for(NULL) == -1);
+    /* Up with no track loaded: no human track, so YouTube's automatic one before a translation. */
+    assert(tube_caption_track_preferred("fr") == 0 && tube_caption_track_preferred(NULL) == 0);
     /* A target that is not a language tag is dropped, the track stays selectable. */
     assert(tube_caption_track_translated(4) && !*tube_caption_track_target(4) && tube_caption_track_translation_for("de") == -1);
     /* A translation is switched to like any other track. */
@@ -72,6 +74,31 @@ int main(void) {
     assert(!last_ok && pending_count == 1 && strstr(pending[0].url, "/media/session/en.srt"));
     reply(0, 1, 200, "1\n00:00:00,000 --> 00:00:02,000\nHello\n\n");
     assert(last_ok && !pending_count);
+    evo_provider_youtube.shutdown();
+
+    /* The track Up turns on: a human track in the caption language ("en-GB" for "en"), else an
+     * automatic track, else the translation into the interface language, else another human track. */
+    start(dir, 0);
+    answer = "{\"state\":\"done\",\"result\":{\"id\":\"abcdefghijk\",\"choices\":[{\"url\":\"http://127.0.0.1:8765/media/session/video\"}],\"captions\":["
+        TRACK("de", ",\"name\":\"German\"") "," TRACK("en-GB", ",\"name\":\"English (United Kingdom)\"") ","
+        TRACK("en", ",\"name\":\"English (auto-generated)\",\"automatic\":true") ","
+        TRACK("fr-en", ",\"name\":\"French\",\"automatic\":true,\"translated\":true,\"target\":\"fr\"") "]}}";
+    resolve_with_tracks(); assert(last_ok && !pending_count); choose();
+    assert(tube_caption_track_count() == 4 && tube_caption_track_preferred("fr") == 1);
+    answer = "{\"state\":\"done\",\"result\":{\"id\":\"abcdefghijk\",\"choices\":[{\"url\":\"http://127.0.0.1:8765/media/session/video\"}],\"captions\":["
+        TRACK("fr-en", ",\"name\":\"French\",\"automatic\":true,\"translated\":true,\"target\":\"fr\"") ","
+        TRACK("pt-en", ",\"name\":\"Portuguese\",\"automatic\":true,\"translated\":true,\"target\":\"pt\"") "]}}";
+    resolve_with_tracks(); assert(last_ok && !pending_count); choose();
+    assert(tube_caption_track_preferred("pt-BR") == 1 && tube_caption_track_preferred("ja") == -1);
+    answer = "{\"state\":\"done\",\"result\":{\"id\":\"abcdefghijk\",\"choices\":[{\"url\":\"http://127.0.0.1:8765/media/session/video\"}],\"captions\":["
+        TRACK("de", ",\"name\":\"German\"") "," TRACK("fr-en", ",\"name\":\"French\",\"automatic\":true,\"translated\":true,\"target\":\"fr\"") "]}}";
+    resolve_with_tracks(); assert(last_ok && !pending_count); choose();
+    assert(tube_caption_track_preferred("fr") == 1 && tube_caption_track_preferred("ja") == 0);
+    /* A translation is started like a track chosen in the picker. */
+    assert(tube_caption_switch_begin(tube_caption_track_language(tube_caption_track_preferred("fr")), 0, 0) == 2);
+    assert(pending_count == 1 && strstr(pending[0].url, "/media/session/fr-en.srt"));
+    reply(0, 1, 200, "1\n00:00:00,000 --> 00:00:02,000\nBonjour\n\n");
+    assert(tube_caption_switch_status(&media) == 1); tube_caption_switch_finish(1);
     evo_provider_youtube.shutdown();
     char path[512];
     const char *files[] = {"youtube.json", "active.srt", "caption-a.srt", "caption-b.srt"};

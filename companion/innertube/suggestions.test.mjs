@@ -177,3 +177,19 @@ test('suggestions reject invalid targets, mismatched identity and unknown layout
   info.wn_has_continuation=false;
   assert.deepEqual((await library.execute({action:'suggestions',id})).items,[]);
 });
+
+// Related videos of a TV sign-in come from the Guest session: the TV session's
+// watch-next answer is in the TV layout, which youtubei.js cannot read (getInfo
+// threw a TypeError, shown as "YouTube could not complete this operation").
+test('a TV sign-in reads related videos through the Guest session',async()=>{
+  const asked=[];
+  const credentials={access_token:'synthetic-access',refresh_token:'synthetic-refresh',expiry_date:'2099-01-01T00:00:00.000Z',
+    client:{client_id:'synthetic.apps.invalid',client_secret:'synthetic-secret'}};
+  const library=new Library(async profile=>({session:{logged_in:!!profile.oauth},getInfo:async key=>{
+    asked.push([profile.id,key]);
+    if(profile.oauth)throw new TypeError("Cannot read properties of null (reading 'as')");
+    return {basic_info:{id:key},watch_next_feed:[card(next)],wn_has_continuation:false};
+  }}),[{id:'saved',name:'saved',cookie:'',oauth:credentials}]);
+  const page=await library.execute({action:'suggestions',profile:'saved',id});
+  assert.deepEqual([asked,page.items.map(row=>row.id)],[[['guest',id]],[next]]);
+});

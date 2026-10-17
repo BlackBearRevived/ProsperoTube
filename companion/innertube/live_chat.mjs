@@ -95,7 +95,8 @@ export class ChatReader {
     this.cursors.set(cursor, { context, deadline: context.deadline });
     return this.snapshot(context, cursor, delay);
   }
-  async execute(input, owner, client) {
+  // reader opens the chat (the Guest session for a TV sign-in); client sends its messages.
+  async execute(input, owner, client, reader = client) {
     this.prune();
     if (input.chat_page !== undefined && input.chat_page !== null &&
         (!Number.isInteger(input.chat_page) || input.chat_page < 0 || input.chat_page > 1000000))
@@ -104,12 +105,13 @@ export class ChatReader {
       if (input.chat_history !== undefined && typeof input.chat_history !== 'boolean')
         this.fail('invalid_chat_history', 'Select a valid chat history mode.', 400);
       if (this.contexts.size >= 16) this.fail('chat_busy', 'Close another chat before opening this one.', 429);
-      const info = await client.getInfo(input.id);
+      const info = await reader.getInfo(input.id);
       if (info?.basic_info?.id !== input.id || !info.livechat?.continuation || !info.actions)
         this.fail('chat_unavailable', 'This video has no available live chat.', 404);
       const context = { owner, id: input.id, mode: input.chat_mode ?? 'top', history: input.chat_history === true, actions: info.actions,
         messages: new Map(), token: info.livechat.continuation,
-        sender: typeof info.getLiveChat === 'function' ? info.getLiveChat() : null, sends: new Map() };
+        sender: typeof info.getLiveChat !== 'function' ? null : reader === client ? info.getLiveChat() :
+          info.getLiveChat.call({ basic_info: info.basic_info, livechat: info.livechat, actions: client.actions }), sends: new Map() };
       if (info.livechat.is_replay) {
         if ((input.chat_page ?? 0) !== 0 || (input.chat_page != null && !context.history))
           this.fail('invalid_chat_page', 'Open the replay reader before paging messages.', 400);

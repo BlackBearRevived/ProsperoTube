@@ -1392,6 +1392,12 @@
    ]
   },
   {
+   "source": "Check the connection, then try again",
+   "context": [
+    "browser"
+   ]
+  },
+  {
    "source": "Check the spelling, or try fewer or other words.",
    "context": [
     "afterglow"
@@ -4452,6 +4458,12 @@
    ]
   },
   {
+   "source": "Load Up next again",
+   "context": [
+    "browser"
+   ]
+  },
+  {
    "source": "Load the next page of this list",
    "context": [
     "browser"
@@ -5127,6 +5139,12 @@
    ]
   },
   {
+   "source": "No related videos for this video",
+   "context": [
+    "browser"
+   ]
+  },
+  {
    "source": "No release notes were provided.",
    "context": [
     "afterglow"
@@ -5405,6 +5423,18 @@
    "source": "Now playing",
    "context": [
     "afterglow"
+   ]
+  },
+  {
+   "source": "OFF",
+   "context": [
+    "toast"
+   ]
+  },
+  {
+   "source": "ON",
+   "context": [
+    "toast"
    ]
   },
   {
@@ -7613,6 +7643,12 @@
   },
   {
    "source": "STREAM STOPPED",
+   "context": [
+    "toast"
+   ]
+  },
+  {
+   "source": "SUBTITLES",
    "context": [
     "toast"
    ]
@@ -10749,7 +10785,8 @@
   {
    "source": "Try again",
    "context": [
-    "afterglow"
+    "afterglow",
+    "browser"
    ]
   },
   {
@@ -11063,6 +11100,12 @@
    "context": [
     "afterglow",
     "kit"
+   ]
+  },
+  {
+   "source": "Up next could not be loaded",
+   "context": [
+    "browser"
    ]
   },
   {
@@ -11970,6 +12013,12 @@
    "source": "YouTube is told not to recommend this channel to your account.",
    "context": [
     "afterglow"
+   ]
+  },
+  {
+   "source": "YouTube listed none this time",
+   "context": [
+    "browser"
    ]
   },
   {
