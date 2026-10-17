@@ -4,11 +4,17 @@
 #define TUBE_ABOUT_DATA_H
 
 #define TUBE_ABOUT_CHANGELOG_VERSION "1.000.010"
-#define TUBE_ABOUT_CHANGELOG_ROWS 14
+#define TUBE_ABOUT_CHANGELOG_ROWS 20
 #define TUBE_ABOUT_CHANGELOG_ROW_BYTES 300
 
 #define TUBE_ABOUT_CHANGELOG_DATA \
     {"1.000.010", "Afterglow is the only interface: the Classic browser, its Interface preference and its own settings (scales, card text, classic colour schemes) are gone; every profile on this PS5 opens in Afterglow."}, \
+    {"1.000.010", "Text in every script draws in both the browser and the player: the console's own fonts are used for Chinese, Japanese, Korean, Thai, Arabic, Hebrew and more, with a bundled face for Devanagari."}, \
+    {"1.000.010", "Thumbnails no longer turn into scrambled tiles: a picture the cache let go of is never drawn, and downloads cut short are refused."}, \
+    {"1.000.010", "Up next works for signed-in profiles, and shows a retry when it cannot load; descriptions, video details and live chat of signed-in profiles load again."}, \
+    {"1.000.010", "Up in the player turns captions on with the best track, including YouTube's automatic and auto-translated captions, even when none was chosen before."}, \
+    {"1.000.010", "The next video plays when one ends, as SmartTube does, unless an end-of-video mode was chosen; a video started from a list continues in that list."}, \
+    {"1.000.010", "The player's video actions open the channel, search and share pages in Afterglow, and the startup section and screen dimming work in Afterglow."}, \
     {"1.000.000", "Self-sufficient: YouTube.js runs inside the app on QuickJS-NG, and video streams straight from YouTube's servers to the PS5 decoders. No computer, companion or API key."}, \
     {"1.000.000", "Playback in AVC, VP9 and HEVC up to 2160p through the hardware decoders and AV1 in software, with HDR (PQ and HLG) and automatic frame-rate switching."}, \
     {"1.000.000", "Per-video quality and audio track (dubs, original, described audio) in the playback options; switching keeps the position."}, \

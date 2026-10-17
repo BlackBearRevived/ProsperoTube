@@ -8,6 +8,12 @@ bullet under 300 bytes and run the generator after editing this file.
 ## 1.000.010
 
 - Afterglow is the only interface: the Classic browser, its Interface preference and its own settings (scales, card text, classic colour schemes) are gone; every profile on this PS5 opens in Afterglow.
+- Text in every script draws in both the browser and the player: the console's own fonts are used for Chinese, Japanese, Korean, Thai, Arabic, Hebrew and more, with a bundled face for Devanagari.
+- Thumbnails no longer turn into scrambled tiles: a picture the cache let go of is never drawn, and downloads cut short are refused.
+- Up next works for signed-in profiles, and shows a retry when it cannot load; descriptions, video details and live chat of signed-in profiles load again.
+- Up in the player turns captions on with the best track, including YouTube's automatic and auto-translated captions, even when none was chosen before.
+- The next video plays when one ends, as SmartTube does, unless an end-of-video mode was chosen; a video started from a list continues in that list.
+- The player's video actions open the channel, search and share pages in Afterglow, and the startup section and screen dimming work in Afterglow.
 
 ## 1.000.000
 
