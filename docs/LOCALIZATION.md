@@ -1,7 +1,7 @@
 # Interface languages
 
-ProsperoTube shows its browser, its preferences and its messages in 21
-languages besides English. Classic player controls and toasts stay English for now. This page says how that works, how to add a
+ProsperoTube shows its interface (Afterglow), its preferences and its messages in 21
+languages besides English. EVO's player controls and toasts stay English for now. This page says how that works, how to add a
 language, what to do after the interface changes, and what is not translated
 yet.
 
@@ -17,7 +17,7 @@ yet.
 | `fi` | Suomi | `pl` | Polski | `uk` | Українська |
 | `fr` | Français | `pt-BR` | Português (Brasil) | `vi` | Tiếng Việt |
 
-Every catalog covers the Classic and Afterglow interfaces. Afterglow uses
+Every catalog covers Afterglow and the provider's rows. Afterglow uses
 the same whole-text lookup, runtime patterns and language-specific plural forms.
 `bash scripts/test_i18n.sh` reports coverage and requires every Afterglow text,
 all plural forms, 99% overall coverage and no obsolete keys in every catalog. Numeric quantities are passed
@@ -87,27 +87,17 @@ runs except the one-line preference.
 
 ## Where texts are translated
 
-Four places, each a single passage:
+Two places, each a single passage, besides Afterglow's own `tr()`:
 
 | Surface | Passage | What goes through it |
 |---|---|---|
-| Browser rows | `EvoRmlProviderHost::ApplyItems` (`evo_rmlui_provider.cpp`) | Title, line below and note of every row the provider marks `tube_interface`. `folder()` in `native/tube_provider.c` sets the mark: every menu, preference and notice row is built by it. Rows parsed from the service (videos, channels, playlists, comments) never carry it |
-| Status line, page counter | `SetStatus`, `SetLoading`, `PublishRowWindow` (same file) | Every error of `tube_set_error`, every status the browser screen sets |
+| Provider rows | the mark `tube_interface` (`native/tube_provider.c`, `folder()`), read by Afterglow (`app/data_provider.cpp`) | Title, line below and note of every menu, preference and notice row. Rows parsed from the service (videos, channels, playlists, comments) never carry it |
 | Toasts | `toast()` (`src/evo_toast.c`) | Title and message, after the English classification of the toast. A toast is drawn by the player interface, so it is asked for as one of its lines: English until those fonts hold the letters (see below) |
-| Browser document | `youtube.rml` | Each static text becomes `{{ 'text' \| tr(i18n) }}`; `tr` asks the catalog, `i18n` is the language serial, so a language change redraws them |
 
-`scripts/i18n_overlay.py` installs the four passages when
-`scripts/prepare_native.py` builds the tree, after every other overlay, so the
-document it marks already holds what those added. The provider's own output
-does not depend on the language: its tests, the in-player menus and the logs
-read English.
-
-The overlay also adds one style rule: a key line that does not fit on one line
-(a long language, a large **Interface scale**) takes a second line above the
-first instead of leaving the page. One line keeps the size it always had. The
-rule is part of the sheet the interface preferences restyle, so it holds at
-every scale, theme and colour scheme; no language needs a third line at any
-scale (`scripts/test_i18n_ui.sh` and `scripts/test_ui_prefs.sh` check it).
+`scripts/i18n_overlay.py` installs them when `scripts/prepare_native.py`
+builds the tree. The provider's own output does not depend on the language:
+its tests, the in-player menus and the logs read English. The page shown when
+the UI kit cannot start (`native/youtube.rml`) is English and not extracted.
 
 The player interface (controls, in-player menus, pickers, dialogs, the
 keyboard) is drawn by EVO's kit, and every line of it passes through
@@ -123,7 +113,7 @@ uses it today**: see below.
 | `native/i18n/template.json` | Generated list of every translatable text: source, where it is shown, pattern slots (do not edit) |
 | `native/i18n/patterns.json` | The few texts and patterns the scan cannot derive |
 | `native/i18n/<tag>.json` | One catalog per language |
-| `scripts/i18n_extract.py` | Scans the provider, its headers, the overlays and the document; writes the template; `--check` fails when it is stale |
+| `scripts/i18n_extract.py` | Scans the provider, its headers, the overlays and Afterglow; writes the template; `--check` fails when it is stale |
 | `scripts/i18n_build.py` | Checks the catalogs and writes the tables; `--check` fails when they are stale |
 | `scripts/i18n_overlay.py` | The passages above |
 
@@ -181,9 +171,9 @@ short as the English, because a card shows one line and cuts the rest.
 
 ## What is not translated
 
-- **The Classic player interface**: controls, in-player menus and lists, pickers,
-  dialogs, the on-screen keyboard and toasts (a toast is drawn by the same
-  kit, also over the browser). Its fonts are baked atlases with 113
+- **EVO's player interface** where Afterglow does not draw it: controls,
+  in-player menus and lists, pickers, dialogs, the on-screen keyboard and
+  toasts. Its fonts are baked atlases with 113
   characters, ASCII and a few signs: not one accented letter, and a letter
   without a glyph is drawn as a question mark. A catalog is
   drawn there only when it sets `"player_interface": true` and
@@ -260,28 +250,16 @@ The plan for the rest, in order:
    console font for Devanagari or Telugu: those need a packaged Noto face.
 4. **Right to left** for Arabic, Persian and Hebrew: bidirectional reordering
    per line (the other apps carry their own small UAX #9 implementation),
-   `dir`-aware alignment in `youtube.rcss`, and a decision on mirroring the
-   layout. Hebrew has no console font either.
+   right-to-left layout in Afterglow, and a decision on mirroring it. Hebrew has no console font either.
 
 ## Tests
 
 - `bash scripts/test_i18n.sh`: template and tables current; coverage per
-  catalog; the document marking; `tests/test_i18n.c` under ASan and UBSan
+  catalog; `tests/test_i18n.c` under ASan and UBSan
   (lookup, patterns, plural rules, misses, buffer bounds, language choice, the
   preference file, the preference rows), once more with the player interface
   path forced on; `tests/test_i18n_provider.c` (rows marked, the same in every
   language, interface rows translate, content rows do not).
-- `bash scripts/test_i18n_ui.sh`: the real provider screen, the generated
-  document, the app's fonts and the CPU rasteriser draw the main menu and the
-  preferences in all 21 languages. Every letter on screen has a glyph in a
-  loaded face, every card title is rasterised inside its card and not beside
-  it, one-line strips stay one line, the key line takes at most two lines and
-  stays clear of the text above it, a video named like a menu entry keeps its
-  name. Five languages are drawn again under other interface preferences:
-  German at 1.4x, Russian with two title lines and cards at 0.8x in the red
-  scheme, Greek at 0.8x with four title lines and two subtitle lines, Vietnamese
-  at 0.4x, Ukrainian at 1.2x with the largest cards. The release-notes page
-  shows its title and hint in the language and the notes as written.
 
 The other host tests run in English and are unchanged.
 

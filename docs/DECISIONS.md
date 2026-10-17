@@ -274,3 +274,22 @@ screen is built and validated on a console.
   as a decoded picture in the header and on About. A profile saved before the
   themes carries `default`, which names no scheme any more, and so opens in
   Afterglow; a classic scheme that was chosen stays chosen.
+
+## 2026-10-17: Afterglow is the only interface
+
+The owner decided to remove the Classic interface ("get rid of classic
+completely"), reversing the 2026-10-13 plan to keep the RmlUi browser as the
+classic interface until every Afterglow screen is validated. Since 1.000.010:
+
+- Afterglow draws the YouTube provider whenever the UI kit is up; there is no
+  Interface preference and no `afterglow.on` / `afterglow.off` override.
+- When the kit cannot start, the provider screen shows `native/youtube.rml`, a
+  page that says so, with Cross to retry and Circle to close: never a blank
+  screen.
+- The classic browser's document, overlays, settings levels and preferences
+  (interface and grid scale, card text and corners, title marquee, classic
+  colour schemes, Circle on search results) are removed; their keys in older
+  settings files are ignored, and a classic colour scheme reads as Afterglow.
+- EVO's RmlUi provider screen stays underneath as the host of the selection,
+  the start of a video, the status line and the prompts that Afterglow uses.
+

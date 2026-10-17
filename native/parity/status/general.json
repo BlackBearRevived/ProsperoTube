@@ -131,14 +131,16 @@
   {
    "id": "GeneralSettingsPresenter.appendScreenDimmingCategory",
    "title": "Screen dimming (entry)",
-   "status": "done",
+   "status": "partial",
    "smarttube": "Button opening a dialog with dimming amount and dimming timeout.",
    "ps5_evidence": [
     "native/tube_provider.c: settings:extra:dimming 'Screen dimming and screen off' screen under Player controls, keys and Shorts",
     "native/tube_player_extra.c: settings:dim-timeout, settings:dim-amount",
-    "tests/test_extra_provider.c, tests/test_player_extra.c, tests/test_dim_ui.cpp (scripts/test_dim_ui.sh)"
+    "tests/test_extra_provider.c, tests/test_player_extra.c"
    ],
-   "gaps": [],
+   "gaps": [
+    "While browsing nothing dims: the classic browser's black layer went with the classic browser in 1.000.010 and the Afterglow frame draws none yet; the player dims"
+   ],
    "offline_feasible": true,
    "size": "M",
    "notes": "Counted with the two items below."
@@ -150,8 +152,8 @@
    "smarttube": "Radio: 10..80% step 10, 85..100% step 5.",
    "ps5_evidence": [
     "native/tube_player_extra.c: settings:dim-amount (10..80% step 10, 85..100% step 5), tube_dim_decide, tube_dim_pixels",
-    "scripts/player_actions_overlay.py: #tube-dim black overlay in youtube.rml / youtube.rcss; scripts/player_extra_overlay.py: the same in the player layout and HUD",
-    "tests/test_player_extra.c, tests/test_dim_ui.cpp (the rendered browser frame darkens by the chosen amount and returns on input)"
+    "scripts/player_extra_overlay.py: the black layer in the player layout and HUD; native/afterglow/player (the view's dim)",
+    "tests/test_player_extra.c"
    ],
    "gaps": [],
    "offline_feasible": true,
@@ -166,7 +168,7 @@
    "ps5_evidence": [
     "native/tube_player_extra.c: settings:dim-timeout (Never, 5 / 15 / 30 sec, 1..15 min); tube_extra_dim_input / tube_extra_dim_tick: one idle clock restarted by every input, dimming while browsing or paused, never during text entry or a pending sign-in",
     "scripts/player_actions_overlay.py: 'screen dimming input' and 'one idle clock' blocks of Application.cpp",
-    "tests/test_player_extra.c, tests/test_dim_ui.cpp, scripts/test_player_extra_overlay.sh (placement of the blocks)"
+    "tests/test_player_extra.c, scripts/test_player_extra_overlay.sh (placement of the blocks)"
    ],
    "gaps": [],
    "offline_feasible": true,
@@ -211,8 +213,7 @@
    "ps5_evidence": [
     "native/tube_profile_settings.h: ProfileSettings per profile (always on) = 'separate settings per account'; tests/test_profile_settings.c",
     "native/tube_provider.c: settings:separate-settings 'Separate settings per account' switch; tests/test_account_settings.c",
-    "native/tube_player_extra.c: settings:player-exit 'Press Circle twice to exit'; tests/test_player_extra_overlay.cpp (test_exit)",
-    "native/tube_provider.c: settings:ui:search-exit 'Leaving search results: Press Circle once / Press Circle twice' in Search options, per profile (scripts/ui_prefs_overlay.py 'ProsperoTube search exit' block); tests/test_interface_settings.c, tests/test_ui_exit.cpp (scripts/test_ui_exit.sh)"
+    "native/tube_player_extra.c: settings:player-exit 'Press Circle twice to exit'; tests/test_player_extra_overlay.cpp (test_exit)"
    ],
    "gaps": [
     "Settings password and master password (only a profile password exists)",
@@ -273,9 +274,9 @@
    "status": "partial",
    "smarttube": "Radio: Default (system) + 47 languages (res/values/languages.xml); sets UI locale and YouTube hl, restarts.",
    "ps5_evidence": [
-    "native/tube_i18n.c, native/tube_i18n.h: settings:interface-language 'Interface language' in YouTube preferences (System default, English and 21 languages), one line in /data/prosperotube/interface-language for all profiles; otherwise the PS5 system language decides (tube_i18n_system_tag)",
+    "native/tube_i18n.c, native/tube_i18n.h: settings:interface-language 'Interface language' in Settings > Content & language (System default, English and 21 languages), one line in /data/prosperotube/interface-language for all profiles; otherwise the PS5 system language decides (tube_i18n_system_tag)",
     "native/tube_provider.c: settings:content-language and settings:content-country (hl and gl sent with the requests)",
-    "tests/test_i18n.c (language choice, the preference file and its rows), tests/test_i18n_provider.c (scripts/test_i18n.sh), tests/test_i18n_ui.cpp (scripts/test_i18n_ui.sh); docs/LOCALIZATION.md"
+    "tests/test_i18n.c (language choice, the preference file and its rows), tests/test_i18n_provider.c (scripts/test_i18n.sh); docs/LOCALIZATION.md"
    ],
    "gaps": [
     "22 interface languages (English and 21 catalogs) against SmartTube's 47: none that needs other fonts, shaping or right-to-left layout (Chinese, Japanese, Korean, Thai, Hindi, Telugu, Arabic, Persian, Hebrew), and the remaining Latin and Cyrillic ones have no catalog yet (docs/LOCALIZATION.md)",
@@ -305,14 +306,14 @@
    "status": "missing",
    "smarttube": "Checked: Search, Language/Country, Accounts buttons.",
    "ps5_evidence": [
-    "README.md controls table: Square = Search, Options = retry the built-in service; native/youtube.rml: the header holds the name, the breadcrumb and the page counter, no buttons"
+    "README.md controls table: the rail opens left of the first card; Afterglow's header holds no row of buttons"
    ],
    "gaps": [
-    "No row of focusable buttons at the top of the browser (Search, Language/Country, Accounts), hence no switches for it"
+    "No row of focusable buttons at the top of the interface (Search, Language/Country, Accounts), hence no switches for it"
    ],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Not built rather than not applicable: such a row would have a meaning here. Search is on Square; accounts and languages are rows of the main menu and of YouTube preferences. Deferred (docs/STATUS.md)."
+   "notes": "Not built rather than not applicable: such a row would have a meaning here. Search, accounts and languages are on the rail and in Settings. Deferred (docs/STATUS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendColorScheme",
@@ -320,18 +321,17 @@
    "status": "partial",
    "smarttube": "Radio of 8 schemes: Teal, Dark grey, Red, Dark grey OLED, Teal OLED, Dark grey monochrome, Dark blue, Dark blue OLED.",
    "ps5_evidence": [
-    "native/tube_ui_style.h: g_tube_schemes (four themes, Classic ProsperoTube, then Teal, Dark grey, Red, Dark grey (true black), Teal (true black), Dark grey monochrome, Dark blue, Dark blue (true black)), tube_ui_scheme_color, tube_ui_scheme_sheet over the @token palette of native/youtube.rcss",
-    "native/tube_provider.c: settings:ui:scheme 'Theme' under YouTube preferences > Interface with the classic schemes under 'Classic colours' (settings:ui:scheme:classic), saved per profile as color_scheme; scripts/ui_prefs_overlay.py: TubeApplyStyle restyles the browser at once and lends the scheme's accent to the player controls (OsdScreen::draw)",
-    "tests/test_ui_style.c (test_schemes), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh), scripts/test_ui_exit.sh (the accent block of the player controls)",
-    "third_party/evo/projects/evoplayer/core/src/screens/SettingsScreen.cpp: EVO's own device-wide THEME still colours the player with the Classic ProsperoTube scheme"
+    "native/tube_ui_style.h: g_tube_schemes, the four themes (Afterglow, Onyx, Daybreak, High contrast), drawn as Afterglow's looks (native/afterglow/theme.cpp look_for_scheme)",
+    "native/tube_provider.c: settings:ui:scheme 'Theme' under Settings > Interface, saved per profile as color_scheme; scripts/ui_prefs_overlay.py lends the theme's accent to EVO's player controls (OsdScreen::draw)",
+    "tests/test_ui_style.c, tests/test_interface_settings.c, scripts/test_ui_exit.sh (the accent block of the player controls), the settings boards of scripts/test_afterglow.sh"
    ],
    "gaps": [
-    "The eight schemes named as SmartTube's are each one background and one accent from which the browser palette is shifted; the values are not SmartTube's themes",
-    "In the player only the accent of the controls follows the scheme; in-player menus, pickers and the keyboard keep EVO's device-wide theme"
+    "SmartTube's eight schemes are not offered: the classic colour schemes went with the classic browser in 1.000.010; four themes instead",
+    "In the player only the accent of EVO's controls follows the theme; EVO's in-player menus, pickers and the keyboard keep its device-wide theme"
    ],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Offline evidence only (CPU rasteriser on the host)."
+   "notes": "Offline evidence only. A profile that chose a classic scheme opens in Afterglow."
   },
   {
    "id": "MainUISettingsPresenter.appendCardPreviews",
@@ -349,33 +349,28 @@
   {
    "id": "MainUISettingsPresenter.appendCardStyle",
    "title": "Cards style",
-   "status": "partial",
+   "status": "missing",
    "smarttube": "Checked: multiline titles, multiline subtitles, auto-scroll cropped title, unlocalized video titles, rounded card corners.",
-   "ps5_evidence": [
-    "native/tube_ui_style.h + native/tube_provider.c: settings:ui:title-lines 'Card title lines' (1 to 4), settings:ui:subtitle-lines 'Multiline subtitles', settings:ui:title-scroll 'Scroll long titles' (tube_ui_marquee), settings:ui:rounded 'Rounded card corners'; per profile; tube_ui_rules adds the style rules to native/youtube.rcss",
-    "scripts/ui_prefs_overlay.py: TubeApplyStyle, TubeMarquee (the focused card's title travels to its end and starts over)",
-    "tests/test_ui_style.c (test_rules, test_marquee), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh), tests/test_i18n_ui.cpp (card text in other languages)"
-   ],
+   "ps5_evidence": [],
    "gaps": [
-    "'Unlocalized video titles' switch absent: titles always come in the content language"
+    "Card title lines, multiline subtitles, the title marquee and square corners went with the classic browser in 1.000.010; no unlocalized titles switch"
    ],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Four of the five switches. The title scrolls only with one title line. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendCardTitleLines",
    "title": "Card title lines number (disabled upstream)",
-   "status": "done",
+   "status": "missing",
    "smarttube": "Radio 1/2/3/4 lines; not called from show() in the pinned revision.",
-   "ps5_evidence": [
-    "native/tube_ui_style.h + native/tube_provider.c: settings:ui:title-lines 'Card title lines' 1 / 2 / 3 / 4, per profile; more lines shrink the cards instead of costing a row (tube_ui_layout)",
-    "tests/test_ui_style.c (test_layout, test_rules), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh)"
+   "ps5_evidence": [],
+   "gaps": [
+    "Card title lines went with the classic browser in 1.000.010; Afterglow's cards keep two lines"
    ],
-   "gaps": [],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Dead upstream. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendThumbSource",
@@ -414,60 +409,53 @@
    "status": "missing",
    "smarttube": "Radio: Grid / Rows; superseded by the misc toggle 'Show Playlists section as rows'.",
    "ps5_evidence": [
-    "native/tube_provider.c: library:playlists 'Your playlists' lists one folder card per playlist in the browser's paged grid, which is SmartTube's Grid style"
+    "native/tube_provider.c: library:playlists 'Your playlists' lists one folder card per playlist, which is SmartTube's Grid style"
    ],
    "gaps": [
-    "No Grid / Rows choice: Your playlists always has the Grid style. Rows shows every playlist as a horizontal row of its own videos; the browser has one layout, a paged grid of cards (native/youtube.rml #tube-grid, native/tube_ui_style.h tube_ui_layout), so Rows needs shelves that scroll sideways on their own and one playlist request per row, neither of which exists"
+    "No Grid / Rows choice: Your playlists always has the Grid style. Rows shows every playlist as a horizontal row of its own videos and needs one playlist request per row"
    ],
    "offline_feasible": true,
    "size": "L",
-   "notes": "Disabled upstream: the call is commented out in MainUISettingsPresenter and the live switch is 'Show Playlists section as rows' of Main UI misc (MainUISettingsPresenter.appendMiscCategory), which has the same gap. A shelf layout would also serve pinned-channel rows and the Home shelves; it is browser work in the pinned player's document, not a setting."
+   "notes": "Disabled upstream: the call is commented out in MainUISettingsPresenter and the live switch is 'Show Playlists section as rows' of Main UI misc (MainUISettingsPresenter.appendMiscCategory), which has the same gap."
   },
   {
    "id": "MainUISettingsPresenter.appendScaleUI",
    "title": "UI scale",
-   "status": "partial",
+   "status": "missing",
    "smarttube": "Radio 0.4x..1.4x (19 values), restart.",
-   "ps5_evidence": [
-    "native/tube_ui_style.h: g_tube_ui_scales (SmartTube's 19 values, 0.4x to 1.4x), tube_ui_layout, tube_ui_rules; native/tube_provider.c: settings:ui:scale 'Interface scale' under YouTube preferences > Interface, per profile",
-    "scripts/ui_prefs_overlay.py: TubeApplyStyle sets the RmlUi dp ratio and the page size of the browser at once (no restart) and keeps the focused row",
-    "tests/test_ui_style.c (test_layout, test_rules), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh), tests/test_i18n_ui.cpp (languages at 0.4x to 1.4x)"
-   ],
+   "ps5_evidence": [],
    "gaps": [
-    "Scales the browser only: the player controls, the in-player menus and pickers and the on-screen keyboard keep their size"
+    "The interface scale went with the classic browser in 1.000.010; Afterglow draws at one size"
    ],
    "offline_feasible": true,
    "size": "M",
-   "notes": "Offline evidence only (CPU rasteriser on the host); readability on a television is unassessed."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendCardTextScrollSpeed",
    "title": "Card text scroll speed",
-   "status": "done",
+   "status": "missing",
    "smarttube": "Radio 1x..8x step 0.5.",
-   "ps5_evidence": [
-    "native/tube_ui_style.h + native/tube_provider.c: settings:ui:scroll-speed 'Title scroll speed' 1x to 8x in steps of 0.5 (SmartTube's 15 values), tube_ui_marquee; scripts/ui_prefs_overlay.py: TubeMarquee",
-    "tests/test_ui_style.c (test_marquee), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh)"
+   "ps5_evidence": [],
+   "gaps": [
+    "The title marquee and its speed went with the classic browser in 1.000.010"
    ],
-   "gaps": [],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Applies while 'Scroll long titles' is on. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendVideoGridScale",
    "title": "Video grid scale",
-   "status": "done",
+   "status": "missing",
    "smarttube": "Radio 0.5x..1.5x (13 values), restart.",
-   "ps5_evidence": [
-    "native/tube_ui_style.h: g_tube_grid_scales (SmartTube's 13 values, 0.5x to 1.5x), tube_ui_layout (columns and rows of a page, at most eight columns and four rows); native/tube_provider.c: settings:ui:grid 'Video grid scale', per profile",
-    "scripts/ui_prefs_overlay.py: evo_provider_page_size, tube_grid_columns, D-pad paging for any number of columns",
-    "tests/test_ui_style.c (test_layout), tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh)"
+   "ps5_evidence": [],
+   "gaps": [
+    "The video grid scale went with the classic browser in 1.000.010; Afterglow's shelves and grids keep their card size"
    ],
-   "gaps": [],
    "offline_feasible": true,
    "size": "M",
-   "notes": "Applies at once, without a restart. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "MainUISettingsPresenter.appendTimeFormatCategory",
@@ -507,30 +495,28 @@
   {
    "id": "UIScaleSettingsPresenter.appendVideoGridScale",
    "title": "Video grid scale (stand-alone dialog)",
-   "status": "done",
+   "status": "missing",
    "smarttube": "Radio 0.5x..1.5x (11 values).",
-   "ps5_evidence": [
-    "Same preference as MainUISettingsPresenter.appendVideoGridScale: native/tube_provider.c settings:ui:grid; tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh)"
+   "ps5_evidence": [],
+   "gaps": [
+    "Same as MainUISettingsPresenter.appendVideoGridScale: the video grid scale went with the classic browser in 1.000.010"
    ],
-   "gaps": [],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Duplicate entry point upstream; its 11 values are among the 13 offered here. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "UIScaleSettingsPresenter.appendScaleUI",
    "title": "UI scale (stand-alone dialog)",
-   "status": "partial",
+   "status": "missing",
    "smarttube": "Radio 0.6x..1.2x step 0.05.",
-   "ps5_evidence": [
-    "Same preference as MainUISettingsPresenter.appendScaleUI: native/tube_provider.c settings:ui:scale; tests/test_interface_settings.c, tests/test_ui_prefs.cpp (scripts/test_ui_prefs.sh)"
-   ],
+   "ps5_evidence": [],
    "gaps": [
-    "Same as MainUISettingsPresenter.appendScaleUI: the browser is scaled, the player and the keyboard are not"
+    "Same as MainUISettingsPresenter.appendScaleUI: the interface scale went with the classic browser in 1.000.010"
    ],
    "offline_feasible": true,
    "size": "S",
-   "notes": "Duplicate entry point upstream; its 13 values (0.6x to 1.2x) are among the 19 offered here. Offline evidence only."
+   "notes": "Offered in 1.000.000 by the Classic interface, which the owner removed on 2026-10-17 (docs/DECISIONS.md)."
   },
   {
    "id": "SearchSettingsPresenter.appendSpeechRecognizerCategory",
@@ -553,8 +539,7 @@
    "smarttube": "Toggles: disable typing auto-correction; search exit = double back; disable search history; background play while searching/browsing a channel; instant voice search; autofocus on search results; show keyboard automatically; prevent OK from opening keyboard.",
    "ps5_evidence": [
     "native/tube_provider.c: settings:search-history 'Search history' switch and Recent searches, per profile; tests/test_search_history.c",
-    "scripts/prepare_native.py: Square opens evo_keyboard_open('Search YouTube videos...'); scripts/voice_controls_overlay.py: L3 hold = voice",
-    "native/tube_provider.c: settings:ui:search-exit 'Leaving search results: Press Circle once / Press Circle twice' in Search options, per profile; scripts/ui_prefs_overlay.py: 'ProsperoTube search exit' block (toast 'Press Circle again to leave the results'); tests/test_interface_settings.c, tests/test_ui_exit.cpp (scripts/test_ui_exit.sh)"
+    "scripts/prepare_native.py: Square opens evo_keyboard_open('Search YouTube videos...'); scripts/voice_controls_overlay.py: L3 hold = voice"
    ],
    "gaps": [
     "Background play while searching or browsing a channel: missing (no background playback, see extra.Misc.BackgroundPlayWhileSearching)",
@@ -563,7 +548,7 @@
    ],
    "offline_feasible": true,
    "size": "M",
-   "notes": "Two of the eight are switches here (search history, two presses to leave). Android-only: typing auto-correction and 'prevent OK from opening the keyboard' (IME and remote workarounds)."
+   "notes": "One of the eight is a switch here (search history). Android-only: typing auto-correction and 'prevent OK from opening the keyboard' (IME and remote workarounds)."
   },
   {
    "id": "AboutSettingsPresenter.appendAutoUpdateSwitch",
@@ -618,8 +603,8 @@
    "status": "done",
    "smarttube": "Buttons opening QR codes for the releases and sources URLs.",
    "ps5_evidence": [
-    "native/tube_about.h (link table); native/tube_provider.c: link:about 'Releases and source code' page under About, one address per row with a QR code",
-    "tests/test_about.c, tests/test_links_about.c, tests/test_qr_ui.cpp"
+    "native/tube_about.h (link table); native/tube_provider.c: link:about 'Releases and source code' page under About, one address per row",
+    "tests/test_about.c, tests/test_links_about.c"
    ],
    "gaps": [],
    "offline_feasible": true,
@@ -842,9 +827,9 @@
    "smarttube": "46 translated strings.xml catalogs plus default English (47 UI languages; languages.xml lists 47 selectable languages, countries.xml 92 countries).",
    "ps5_evidence": [
     "native/tube_i18n.c, native/tube_i18n.h: lookup by the English source, patterns, counted patterns with each language's plural rules, label-and-value rows; native/tube_i18n_data.h generated from native/i18n/<tag>.json (21 catalogs: cs da de el es fi fr hu id it nb nl pl pt-BR pt-PT ro ru sv tr uk vi)",
-    "scripts/i18n_extract.py (the template of every translatable text), scripts/i18n_build.py (checks and tables), scripts/i18n_overlay.py (browser rows, status line, toasts and the static texts of native/youtube.rml)",
+    "scripts/i18n_extract.py (the template of every translatable text), scripts/i18n_build.py (checks and tables), scripts/i18n_overlay.py (the interface mark of provider rows, toasts, the kit's text hook)",
     "The language follows the PS5 system language or the 'Interface language' preference (settings:interface-language)",
-    "tests/test_i18n.c, tests/test_i18n_provider.c (scripts/test_i18n.sh: template and tables current, 99% coverage per catalog), tests/test_i18n_ui.cpp (scripts/test_i18n_ui.sh: all 21 languages drawn with the app's fonts); docs/LOCALIZATION.md"
+    "tests/test_i18n.c, tests/test_i18n_provider.c (scripts/test_i18n.sh: template and tables current, 99% coverage per catalog), the long-texts boards of scripts/test_afterglow.sh; docs/LOCALIZATION.md"
    ],
    "gaps": [
     "The player interface (controls, in-player menus and lists, pickers, dialogs, on-screen keyboard) stays English: its fonts are baked atlases without accented letters",

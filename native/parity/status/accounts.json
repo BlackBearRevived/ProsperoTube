@@ -453,8 +453,8 @@
     "native/tube_provider.c: rows \"auth:info:code\", \"auth:info:url\", automatic polling in tick (g_auth.next_poll), states expired / denied / canceled, 'Use authorized YouTube account' + 'All profiles' after success",
     "scripts/device_auth_overlay.py",
     "tests/test_device_auth.py, tests/test_device_auth_native.c, scripts/test_device_auth_native.sh",
-    "native/tube_qr_page.h: TUBE_QR_PAGE_SIGN_IN turns the auth:info:code row into https://youtube.com/qr/activate/<code>; scripts/qr_overlay.py draws the code on the sign-in screen; tube_player_dim_blocked keeps the screen lit while a sign-in waits",
-    "tests/test_qr_page.c, tests/test_qr_ui.cpp (scripts/test_qr_overlay.sh)",
+    "native/tube_qr_page.h: TUBE_QR_PAGE_SIGN_IN turns the auth:info:code row into https://youtube.com/qr/activate/<code>; native/afterglow/screens/sign_in.cpp draws the code; tube_player_dim_blocked keeps the screen lit while a sign-in waits",
+    "tests/test_qr_page.c (scripts/test_qr.sh)",
     "Built-in service: standalone/js/accounts.js DeviceAuth (POST /v1/auth/start, /status, /cancel and the auth job; the sign-in is kept in /data/prosperotube/accounts/oauth-profiles.json); standalone/test/account_test.py, tests/test_embedded_accounts.c (scripts/test_embedded_accounts.sh)"
    ],
    "gaps": [],

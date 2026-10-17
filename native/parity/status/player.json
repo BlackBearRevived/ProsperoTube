@@ -198,13 +198,13 @@
    "ps5_evidence": [
     "native/tube_player_extra.c: settings:screen-off-timeout (Never, 1..10 sec, 30..180 min) and settings:screen-off-amount (10..100%), tube_dim_decide, tube_extra_dim_tick, tube_extra_screen_off",
     "native/tube_provider.c: settings:extra:dimming 'Screen dimming and screen off' screen; the same groups are rows of the in-player options",
-    "scripts/player_actions_overlay.py: one idle clock in Application.cpp and the #tube-dim element; scripts/player_extra_overlay.py: 'screen dimming HUI' black rectangle in the kit HUD",
+    "scripts/player_actions_overlay.py: one idle clock in Application.cpp; scripts/player_extra_overlay.py: 'screen dimming HUI' black rectangle in the kit HUD",
     "tests/test_player_extra.c (decision, idle clock, pixels), tests/test_extra_provider.c (settings:extra:dimming), tests/test_player_extra_overlay.cpp + scripts/test_player_extra_overlay.sh (Screen off row, placement of the blocks)"
    ],
    "gaps": [],
    "offline_feasible": true,
    "size": "M",
-   "notes": "Commented out of SmartTube's top-level list; reachable by long-pressing the Screen dimming button. Offline evidence: the player's darkened picture is covered by decision tests and block placement, the browser's by a rendered frame (tests/test_dim_ui.cpp)."
+   "notes": "Commented out of SmartTube's top-level list; reachable by long-pressing the Screen dimming button. Offline evidence: the player's darkened picture is covered by decision tests and block placement."
   },
   {
    "id": "PlayerSettingsPresenter.appendPlayerButtonsCategory",
@@ -1212,12 +1212,12 @@
    "status": "partial",
    "smarttube": "Dialog: share link, QR code and embed link, each with the current position",
    "ps5_evidence": [
-    "native/tube_provider.c: TUBE_PLAYER_SHARE lists the video, embed, channel and playlist addresses as text in the in-player options; its 'Show QR codes' row leaves for the browser's link page (native/tube_qr.h, native/tube_qr_page.h, scripts/qr_overlay.py)",
-    "tests/test_player_menu.c, tests/test_links_about.c, tests/test_qr.c, tests/test_qr_ui.cpp"
+    "native/tube_provider.c: TUBE_PLAYER_SHARE lists the video, embed, channel and playlist addresses as text in the in-player options; its 'Show QR codes' row leaves for the video's link page, where Afterglow draws the codes (native/tube_qr.h, native/afterglow/screens/video_draw.cpp)",
+    "tests/test_player_menu.c, tests/test_links_about.c, tests/test_qr.c"
    ],
    "gaps": [
     "Links carry no current position (tube_qr_video_url is called with position 0)",
-    "The QR codes are drawn by the browser page, so showing them stops the video"
+    "The QR codes are drawn by the video page, so showing them stops the video"
    ],
    "offline_feasible": true,
    "size": "M",

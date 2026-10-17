@@ -11,6 +11,12 @@ and the rules in [GOAL.md](../../GOAL.md) and
 A console session needs the owner's word. The script refuses to start without
 `--i-have-owner-approval`.
 
+> **Out of date since 1.000.010.** Afterglow is the only interface: the app no
+> longer reads `afterglow.on` / `afterglow.off`, and the classic browser the core
+> path and the Afterglow stage (`--afterglow`) expect is gone. The `--afterglow`
+> stage looks for `afterglow.on` in `eboot.bin` and refuses a current build. Both
+> need reworking before the next console session.
+
 ## Prerequisites
 
 - WSL or Linux, Python 3.11+, `nc`, the PS5 Payload SDK (`/opt/ps5-payload-sdk`

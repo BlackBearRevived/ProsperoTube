@@ -1,5 +1,13 @@
 # Current implementation status
 
+Afterglow is the only interface since 1.000.010 (owner, 2026-10-17): the
+Classic RmlUi browser, its Interface preference, the `afterglow.on` and
+`afterglow.off` override files and the classic-only preferences (interface and
+grid scale, card text and corners, title marquee, classic colour schemes,
+Circle on search results) are removed. If the UI kit cannot start, the provider
+screen shows `native/youtube.rml`, a page with Cross to retry and Circle to
+close. Host-tested only; the PS5 build and console acceptance are pending.
+
 Media category is implemented and deployed as `b6f5ce8`; stored bytes verified,
 owner launched that build. Standard display version is now `1.000.000`, keeping
 PS5 content version `01.000.000`. Version-format candidate `72e68e4` is installed:
@@ -522,23 +530,23 @@ the console is a hard requirement; the first MVP is Guest, standalone.
   it does not query private GitHub releases. A complete console update remains
   unverified.
 - **Added 2026-10-13, host-tested only:** the interface in 21 languages
-  besides English ([localization](LOCALIZATION.md)): browser, preferences
+  besides English ([localization](LOCALIZATION.md)): Afterglow, preferences
   and messages follow the PS5 system language or the **Interface language**
   preference. The player (controls, in-player menus, pickers, keyboard) and
   toasts stay English: their fonts hold no accented letters.
 - **Added 2026-10-13, host-tested only:** interface preferences per profile
-  (interface and grid scale, card text, themes and classic colour schemes,
-  the video actions menu, Circle rules) and the drawn seek preview.
+  (themes, the video actions menu, Circle on the main menu) and the drawn
+  seek preview. The classic browser's scales, card text, colour schemes and
+  search-results rule went with it in 1.000.010.
 - **Afterglow, implemented with acceptance remaining:** every screen factory
   now has an implementation, including search/results, channels, video details,
   Library, comments, Settings and account/phone screens. Host boards cover the
   four looks; bounded PS5 runs include Home, search, playback, navigation and
-  artwork/texture churn. It is offered as **Interface: Afterglow (preview)**;
-  Classic remains the default. Remaining player-layout, sound and screen
+  artwork/texture churn. It is the only interface since 1.000.010 (the owner
+  removed Classic on 2026-10-17). Remaining player-layout, sound and screen
   calibration checks are identified above. The earlier all-screen acceptance
   [decision](DECISIONS.md) remains recorded; these bounded runs do not establish
-  acceptance of every proposed screen or make Afterglow the default. The
-  classic browser's Theme preference is separate from the interface choice.
+  acceptance of every proposed screen.
 - **Deferred:** the remaining interface options (buttons at the top of the
   main window, card previews, playlists as rows), a translated player,
   languages that need other fonts, shaping or right-to-left layout.
@@ -808,8 +816,9 @@ are unverified.
    neither that observation nor diagnostic counters establish the TV result.
 3. **Afterglow acceptance:** all screen factories are implemented and bounded
    console runs cover parts of the interface. The recorded all-screen console
-   acceptance decision has not been satisfied or explicitly waived. Classic
-   remains the default; screen calibration and physical sound checks remain.
+   acceptance decision has not been satisfied or explicitly waived; Afterglow
+   is nevertheless the only interface since 1.000.010. Screen calibration and
+   physical sound checks remain.
 4. **Publication:** the owner decides repository visibility and the first
    public release. A signed homebrew.page catalog entry must reference the
    released ZIP before in-app updates can be offered. An unlisted catalog
@@ -830,7 +839,7 @@ comments is also outside its required scope. Known limits include no playback
 of account-required videos, no voice search, one YouTube client identity
 (`VISIONOS`) with HLS fallback, an English player and unaccepted background
 playback on the console. See the scope and evidence above before promoting
-any experimental feature or changing Afterglow to the default.
+any experimental feature.
 
 See [validation](VALIDATION.md), [hardware acceptance](HARDWARE_ACCEPTANCE.md),
 [parity](PARITY.md) and [goal](../GOAL.md).

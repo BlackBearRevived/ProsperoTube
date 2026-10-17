@@ -5,6 +5,10 @@ section lists one change per `- ` bullet; `scripts/generate_about.py` turns the
 bullets into the in-app changelog (`native/tube_about_data.h`), so keep every
 bullet under 300 bytes and run the generator after editing this file.
 
+## 1.000.010
+
+- Afterglow is the only interface: the Classic browser, its Interface preference and its own settings (scales, card text, classic colour schemes) are gone; every profile on this PS5 opens in Afterglow.
+
 ## 1.000.000
 
 First public release. ProsperoTube runs on the console by itself: the YouTube

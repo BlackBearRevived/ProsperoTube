@@ -4,6 +4,11 @@ For the next person or agent who picks up ProsperoTube. Read this first, then
 [Status](STATUS.md), the [README](../README.md) roadmap and
 [Afterglow's architecture](afterglow/ARCHITECTURE.md). Written 2026-10-14.
 
+> **2026-10-17: Classic is gone.** Afterglow is the only interface since
+> 1.000.010 ([decision](DECISIONS.md)). Notes below that mention the classic
+> browser, its fonts (`rml_fonts.cpp`, `kit_text.hpp`), the Interface preference
+> or the `afterglow.on` / `afterglow.off` files describe code that no longer exists.
+
 ## Non-Latin titles and scrambled thumbnails, issues 4 and 5 (2026-10-17)
 
 Issue 4: the classic browser's faces had no Japanese, Chinese, Korean, Thai

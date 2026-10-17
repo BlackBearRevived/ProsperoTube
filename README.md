@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/platform-PlayStation%205-003791?logo=playstation&amp;logoColor=white" alt="PlayStation 5">
   <img src="https://img.shields.io/badge/video-AVC%20%7C%20VP9%20%7C%20HEVC%20%7C%20AV1-70E1DC" alt="AVC, VP9, HEVC and AV1">
   <img src="https://img.shields.io/badge/service-built%20in-5BBEFF" alt="Built-in YouTube service">
-  <img src="https://img.shields.io/badge/UI-Afterglow%20%7C%20Classic-7DD3FC" alt="Afterglow and Classic interfaces">
+  <img src="https://img.shields.io/badge/UI-Afterglow-7DD3FC" alt="The Afterglow interface">
   <img src="https://img.shields.io/badge/languages-22-5DDFA4" alt="22 interface languages">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="GPL-3.0-or-later"></a>
 </p>
@@ -29,7 +29,7 @@
 
 - **Self-sufficient.** The YouTube service runs inside the app (YouTube.js on QuickJS-NG), with no computer, companion or Google API key.
 - **Native playback.** Video streams straight from YouTube's servers to the PS5 hardware decoders: AVC, VP9 and HEVC up to 2160p, HDR, and AV1 in software.
-- **Two interfaces.** Afterglow, a new console-first interface in four looks, and the complete Classic browser.
+- **Afterglow.** A console-first interface in four looks, with its own sounds.
 - **Guest or signed in.** Everything browses without an account; YouTube accounts sign in on the console with a device code.
 - **More.** Phone casting, SponsorBlock, DeArrow, local profiles and 21 interface languages besides English.
 
@@ -87,7 +87,7 @@ The elevation client follows [ProsperoEden](https://github.com/blackbearreloaded
 - Captions, including YouTube's automatic and auto-translated tracks, a second language at once and caption styles.
 - Speed from 0.25x to 4x, chapters, storyboard seek preview, sleep timer, zoom, aspect and audio delay.
 - Up next, seven end-of-video modes and recovery after stream failures.
-- Keep a video playing as audio while browsing in Afterglow (experimental).
+- Keep a video playing as audio while browsing (experimental).
 
 **Accounts**
 
@@ -103,11 +103,11 @@ The elevation client follows [ProsperoEden](https://github.com/blackbearreloaded
 
 **Interface and your data**
 
-- Afterglow (preview) and Classic interfaces; Afterglow, Onyx, Daybreak and High contrast themes.
+- The Afterglow interface in four themes: Afterglow, Onyx, Daybreak and High contrast.
 - The interface in 21 languages besides English, following the PS5 system language.
 - Local profiles with history, resume, favorites, followed channels and an ordered queue.
 - Backups, automatic backup, and subscriptions import from NewPipe, PocketTube or GrayJay.
-- Physical keyboard typing in Afterglow's search and text fields.
+- Physical keyboard typing in search and text fields.
 - Update offers and in-place self-update through homebrew.page.
 
 ![Afterglow's Search: the field with typed text, suggestions below it, the on-screen keyboard on the right and best matches underneath](docs/images/afterglow-search.png)
@@ -118,13 +118,13 @@ The elevation client follows [ProsperoEden](https://github.com/blackbearreloaded
 
 ## Project status
 
-Guest browsing and playback, 4K VP9, HDR output, automatic frame-rate switching and live rewind have passed bounded sessions on PS5 consoles. Accounts in daily use, a complete update from a published release and the remaining Afterglow screens are still being validated, and Classic stays the default interface until then. Videos that need an account (age-restricted, private, members-only) do not play yet, and the player's own controls stay in English. [Status](docs/STATUS.md) and [hardware acceptance](docs/HARDWARE_ACCEPTANCE.md) record what was tested and where.
+Guest browsing and playback, 4K VP9, HDR output, automatic frame-rate switching and live rewind have passed bounded sessions on PS5 consoles. Accounts in daily use, a complete update from a published release and every Afterglow screen are still being validated on consoles; Afterglow is the only interface since 1.000.010. Videos that need an account (age-restricted, private, members-only) do not play yet, and the player's own controls stay in English. [Status](docs/STATUS.md) and [hardware acceptance](docs/HARDWARE_ACCEPTANCE.md) record what was tested and where.
 
 ProsperoTube talks to YouTube as one client identity. When YouTube changes its service, playback can stop until an app update arrives.
 
 ## Roadmap
 
-- Console acceptance of every Afterglow screen, then Afterglow as the default interface.
+- Console acceptance of every Afterglow screen.
 - Longer public 4K and live playback across varied network conditions.
 - Accounts in daily use, phone casting and self-update validated from a published release.
 - The player's controls and menus in the interface languages.
@@ -153,7 +153,7 @@ Once a release is listed on homebrew.page, the app checks for updates at launch 
 
 ProsperoTube opens as **Guest**: search, Home, Discover, channels, playlists, comments and playback work without an account, and history, favorites and the queue stay on the console.
 
-To sign in, choose **Sign in to YouTube** on the main menu (also first under **Accounts & library** and in the account settings while you are a Guest):
+To sign in, press ![Options][options] on Guest's Home (**Sign in with a code**) or open **Settings > Accounts**:
 
 1. The app shows an address and a code, also as a QR code.
 2. Open the address on your phone or computer and enter the code.
@@ -163,35 +163,32 @@ Playback stays Guest's; a signed-in profile reports watch history unless **Histo
 
 ### Casting from a phone
 
-1. Open **YouTube preferences > Phone pairing** and choose **Link a phone** (in Afterglow, also under Accounts). A TV code appears.
+1. Open **Settings > Phone & casting** and choose **Link a phone**. A TV code appears.
 2. In the YouTube app on the phone, open *Watch on TV > Enter TV code*.
 3. Start a video or a queue from the phone; play, pause, seek, skip, volume, captions and stop work from there.
 
 **Reset phone pairing** forgets this console. See [the remote service](docs/REMOTE_SERVICE.md).
 
-### Choosing the interface and theme
+### Theme and language
 
-- **YouTube preferences > Interface > Interface** chooses **Classic** (the default) or **Afterglow (preview)**.
-- **Theme**, per profile: Afterglow, Onyx on true black, the light Daybreak or High contrast; nine earlier schemes are under **Classic colours**.
-- **YouTube preferences > Interface language** overrides the PS5 system language.
+- **Settings > Interface > Theme**, per profile: Afterglow, Onyx on true black, the light Daybreak or High contrast.
+- **Settings > Content & language > Interface language** overrides the PS5 system language.
 
 ## Controls
 
 ![Touchpad][touchpad] is the touchpad button: press it until it clicks. Afterglow shows its buttons at the foot of every screen; its full map is in the [design notes](docs/afterglow/design-notes.md#10-controller-map).
 
-### Classic browser
+### Browsing
 
 | Input | Action |
 | --- | --- |
-| ![D-pad][dpad] / ![Cross][cross] | Move focus / open or watch |
-| ![Square][square] | Search |
-| ![Circle][circle] | Back; cancel a pending request |
-| ![Triangle][triangle] | Toggle favorite |
-| R2 / L2 | Toggle queue / follow the video's channel |
-| ![L1][l1] / ![R1][r1] | Previous / next page |
-| R3 | Comments, or live chat on a live video |
-| ![Touchpad][touchpad] | Video, section, playlist and comment actions |
-| ![Options][options] | Retry the built-in service if it did not start |
+| ![D-pad][dpad] / ![Cross][cross] | Move focus / open or play |
+| ![Circle][circle] | Back; on Home, what **Circle on the main menu** says (nothing by default) |
+| ![Triangle][triangle] | A video's page: details, comments and actions |
+| ![Square][square] | Watch later on Home; search again on results; search in a channel |
+| ![Touchpad][touchpad] | Actions of the focused video, channel or playlist |
+| ![Options][options] | Sign in with a code (Guest's Home); post a comment while writing |
+| ![D-pad][dpad] left of the first card | The rail: the main sections and Settings |
 
 ### Player
 
@@ -203,13 +200,13 @@ Playback stays Guest's; a signed-in profile reports watch history unless **Histo
 | ![L1][l1] / ![R1][r1] | Previous / next chapter |
 | ![Triangle][triangle] | Up next |
 | R2 | Playback options: quality, audio track, speed, video size and video actions |
-| ![Square][square] | Media information (Afterglow: caption picker) |
-| ![Options][options] | Statistics (Afterglow: playback options) |
+| ![Square][square] | Caption picker |
+| ![Options][options] | Playback options, as R2 |
 | L2 / ![Touchpad][touchpad] halves | Caption timing |
 | R3 | Jump to the next SponsorBlock highlight |
 | ![Circle][circle] | Stop (confirmed) |
 
-In Afterglow, media information and statistics are in the playback options as **Details** and **Playback details**. The D-pad directions can be reassigned under **Player controls, keys and Shorts**. Closing ProsperoTube from its menu releases its resources; then close it from the PS5 switcher.
+Media information and statistics are in the playback options as **Details** and **Playback details**. The D-pad directions can be reassigned under **Player controls, keys and Shorts**. Closing ProsperoTube from its menu releases its resources; then close it from the PS5 switcher.
 
 [cross]: docs/images/buttons/cross.svg "Cross"
 [circle]: docs/images/buttons/circle.svg "Circle"

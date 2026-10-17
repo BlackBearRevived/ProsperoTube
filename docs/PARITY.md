@@ -10,8 +10,8 @@ evidence; console acceptance is recorded separately in [hardware acceptance](HAR
 | Player and playback | 41 | 27 | 5 | 5 | 78 |
 | Browsing, search and menus | 63 | 15 | 1 | 1 | 80 |
 | Accounts, remote control and integrations | 20 | 7 | 1 | 1 | 29 |
-| General, interface and maintenance | 26 | 16 | 10 | 6 | 58 |
-| **All** | **150** | **65** | **17** | **13** | **245** |
+| General, interface and maintenance | 21 | 14 | 17 | 6 | 58 |
+| **All** | **145** | **63** | **24** | **13** | **245** |
 
 ## Player and playback
 
@@ -45,7 +45,7 @@ evidence; console acceptance is recorded separately in [hardware acceptance](HAR
 | Button: Mute (+ volume/pitch dialog) (`extra.Button.SoundOff`) | No pitch effect | yes | M |
 | Button: Subscribe (+ notification level) (`extra.Button.Subscribe`) | No subscribed state shown in the player: the direct row always subscribes; Unsubscribe is under Video actions | yes | M |
 | Buttons: Like / Dislike (`extra.Button.LikeDislike`) | Current rating state is not shown; each rating is confirmed on a review row rather than toggled | yes | M |
-| Button: Share link (`extra.Button.ShareLink`) | Links carry no current position (tube_qr_video_url is called with position 0); The QR codes are drawn by the browser page, so showing them stops the video | yes | M |
+| Button: Share link (`extra.Button.ShareLink`) | Links carry no current position (tube_qr_video_url is called with position 0); The QR codes are drawn by the video page, so showing them stops the video | yes | M |
 
 ### Missing
 
@@ -142,15 +142,13 @@ Select account (None + signed-in accounts), Sign out (remove account) with confi
 | Context menu items on/off (`GeneralSettingsPresenter.appendContextMenuItemsCategory`) | Only the video actions menu (browser and in-player list) is covered: the rows of the playlist menu, the comment menu, the section menu and the pin menu cannot be hidden | yes | S |
 | Context menu sorting (`GeneralSettingsPresenter.appendContextMenuSortingCategory`) | Only the video actions menu is covered (see GeneralSettingsPresenter.appendContextMenuItemsCategory); the other menus keep their fixed order; A row moves one place per press; there is no 'Position of <item>' list of numbered places | yes | S |
 | Key remapping (`GeneralSettingsPresenter.appendKeyRemappingCategory`) | Only D-pad remaps for skip, volume and speed; other SmartTube remaps are absent | yes | M |
+| Screen dimming (entry) (`GeneralSettingsPresenter.appendScreenDimmingCategory`) | While browsing nothing dims: the classic browser's black layer went with the classic browser in 1.000.010 and the Afterglow frame draws none yet; the player dims | yes | M |
 | General misc (12 toggles) (`GeneralSettingsPresenter.appendMiscCategory`) | Settings password and master password (only a profile password exists); Child mode (locks search/suggestions, restricted sections/buttons); Disable screensaver switch; Disable long-press switch; Remember last position in Subscriptions / pinned playlists | yes | L |
 | Web proxy (`GeneralSettingsPresenter.appendProxyManager`) | Not available with the built-in service (the release): it lists no proxy feature, and the app's HTTPS client and FFmpeg connect directly; With a development companion it is a start-up option of the host only (--proxy): no 'Use Web Proxy' switch and no host/port/credentials dialog on the console; SOCKS proxies are refused | yes | M |
 | App/content language (`LanguageSettingsPresenter.appendLanguageCategory`) | 22 interface languages (English and 21 catalogs) against SmartTube's 47: none that needs other fonts, shaping or right-to-left layout (Chinese, Japanese, Korean, Thai, Hindi, Telugu, Arabic, Persian, Hebrew), and the remaining Latin and Cyrillic ones have no catalog yet (docs/LOCALIZATION.md); The player interface stays English (see extra.Localization) | yes | L |
-| Color scheme (`MainUISettingsPresenter.appendColorScheme`) | The eight schemes named as SmartTube's are each one background and one accent from which the browser palette is shifted; the values are not SmartTube's themes; In the player only the accent of the controls follows the scheme; in-player menus, pickers and the keyboard keep EVO's device-wide theme | yes | S |
-| Cards style (`MainUISettingsPresenter.appendCardStyle`) | 'Unlocalized video titles' switch absent: titles always come in the content language | yes | S |
+| Color scheme (`MainUISettingsPresenter.appendColorScheme`) | SmartTube's eight schemes are not offered: the classic colour schemes went with the classic browser in 1.000.010; four themes instead; In the player only the accent of EVO's controls follows the theme; EVO's in-player menus, pickers and the keyboard keep its device-wide theme | yes | S |
 | Channels section sorting (`MainUISettingsPresenter.appendChannelSortingCategory`) | 'Last viewed' order is not offered; account order takes its place | yes | S |
-| UI scale (`MainUISettingsPresenter.appendScaleUI`) | Scales the browser only: the player controls, the in-player menus and pickers and the on-screen keyboard keep their size | yes | M |
 | Main UI misc (12 toggles) (`MainUISettingsPresenter.appendMiscCategory`) | Unlocalized titles; Clock in browser corner; the player clock is in the controls bar, not a corner label; Ending time as an independent toggle alongside duration; Channels old look, pinned-channel rows, playlists rows; Channels filter field; Channels auto-load | yes | L |
-| UI scale (stand-alone dialog) (`UIScaleSettingsPresenter.appendScaleUI`) | Same as MainUISettingsPresenter.appendScaleUI: the browser is scaled, the player and the keyboard are not | yes | S |
 | Search misc (8 toggles) (`SearchSettingsPresenter.appendMiscCategory`) | Background play while searching or browsing a channel: missing (no background playback, see extra.Misc.BackgroundPlayWhileSearching); Instant voice search on opening search: missing, and the release has no speech recogniser (docs/VOICE_SEARCH.md); Autofocus on results and automatic keyboard have no switches: Square always opens the PS5 keyboard and its confirmation lists the results (fixed behaviour) | yes | M |
 | Notify about updates (`AboutSettingsPresenter.appendAutoUpdateSwitch`) | On / off only: SmartTube's choice between a sidebar notification and a pop-up dialog is not offered (one notice at start; About always lists a newer version) | yes | S |
 | UI localization (`extra.Localization`) | The player interface (controls, in-player menus and lists, pickers, dialogs, on-screen keyboard) stays English: its fonts are baked atlases without accented letters; No Chinese, Japanese, Korean, Thai, Hindi, Telugu, Arabic, Persian or Hebrew: the packaged fonts lack the glyphs, and the pinned RmlUi has no shaping and no right-to-left layout; 21 of SmartTube's 46 translations; the other Latin and Cyrillic languages only need a catalog (list in docs/LOCALIZATION.md); EVO's own texts (its player settings screen, toasts and dialogs), the credits, the changelog and messages worded by the service are not translated | yes | L |
@@ -162,9 +160,16 @@ Select account (None + signed-in accounts), Sign out (remove account) with confi
 | --- | --- | :---: | :---: |
 | Background playback mode (`GeneralSettingsPresenter.appendBackgroundPlaybackCategory`) | No background mode at all: leaving the player stops playback; In-app equivalent (keep audio/video while browsing, return-to-video entry) not implemented | no | L |
 | Network settings category (`GeneralSettingsPresenter.appendInternetCensorship`) | No Network settings group, because it would be empty: of its two members the web proxy does not exist with the built-in service (GeneralSettingsPresenter.appendProxyManager) and Conscrypt is an Android TLS provider with no counterpart (the app's TLS library and its embedded roots are fixed at build time). The one address a user can set, the alternative SponsorBlock server, is a row of SponsorBlock actions, where SmartTube has its switch too | yes | S |
-| Buttons at the top of the main window (`MainUISettingsPresenter.appendTopButtonsCategory`) | No row of focusable buttons at the top of the browser (Search, Language/Country, Accounts), hence no switches for it | yes | S |
+| Buttons at the top of the main window (`MainUISettingsPresenter.appendTopButtonsCategory`) | No row of focusable buttons at the top of the interface (Search, Language/Country, Accounts), hence no switches for it | yes | S |
 | Card preview (`MainUISettingsPresenter.appendCardPreviews`) | Focused-card video preview and its setting | no | L |
-| Playlists section style (disabled upstream) (`MainUISettingsPresenter.appendPlaylistsCategoryStyle`) | No Grid / Rows choice: Your playlists always has the Grid style. Rows shows every playlist as a horizontal row of its own videos; the browser has one layout, a paged grid of cards (native/youtube.rml #tube-grid, native/tube_ui_style.h tube_ui_layout), so Rows needs shelves that scroll sideways on their own and one playlist request per row, neither of which exists | yes | L |
+| Cards style (`MainUISettingsPresenter.appendCardStyle`) | Card title lines, multiline subtitles, the title marquee and square corners went with the classic browser in 1.000.010; no unlocalized titles switch | yes | S |
+| Card title lines number (disabled upstream) (`MainUISettingsPresenter.appendCardTitleLines`) | Card title lines went with the classic browser in 1.000.010; Afterglow's cards keep two lines | yes | S |
+| Playlists section style (disabled upstream) (`MainUISettingsPresenter.appendPlaylistsCategoryStyle`) | No Grid / Rows choice: Your playlists always has the Grid style. Rows shows every playlist as a horizontal row of its own videos and needs one playlist request per row | yes | L |
+| UI scale (`MainUISettingsPresenter.appendScaleUI`) | The interface scale went with the classic browser in 1.000.010; Afterglow draws at one size | yes | M |
+| Card text scroll speed (`MainUISettingsPresenter.appendCardTextScrollSpeed`) | The title marquee and its speed went with the classic browser in 1.000.010 | yes | S |
+| Video grid scale (`MainUISettingsPresenter.appendVideoGridScale`) | The video grid scale went with the classic browser in 1.000.010; Afterglow's shelves and grids keep their card size | yes | M |
+| Video grid scale (stand-alone dialog) (`UIScaleSettingsPresenter.appendVideoGridScale`) | Same as MainUISettingsPresenter.appendVideoGridScale: the video grid scale went with the classic browser in 1.000.010 | yes | S |
+| UI scale (stand-alone dialog) (`UIScaleSettingsPresenter.appendScaleUI`) | Same as MainUISettingsPresenter.appendScaleUI: the interface scale went with the classic browser in 1.000.010 | yes | S |
 | Google Drive backup (entry) (`BackupSettingsPresenter.appendGDriveBackupCategory`) | No cloud backup | no | L |
 | Google Drive: restore app data (`BackupSettingsPresenter.appendGDriveRestoreSettings`) | Drive restore | no | M |
 | Google Drive: backup app data (`BackupSettingsPresenter.appendGDriveBackupSettings`) | Drive backup | no | M |
@@ -173,7 +178,7 @@ Select account (None + signed-in accounts), Sign out (remove account) with confi
 
 ### Done
 
-Set-up sections (show/hide sidebar sections), Hide content (16 toggles), Boot to section, Exit from the app shortcut, Screen dimming (entry), Screen dimming amount, Screen dimming timeout, Time format (General; disabled upstream), History state, Country, Card title lines number (disabled upstream), Where to grab card thumbnails, Card text scroll speed, Video grid scale, Time format (Main UI; disabled upstream), Video grid scale (stand-alone dialog), Check for updates, Changelog, Releases / Sources links, Feedback, Notify about updates (simple), Check for updates (simple), Local auto backup, Local backup (category), Local backup / restore app data, Import subscriptions (GrayJay/PocketTube/NewPipe).
+Set-up sections (show/hide sidebar sections), Hide content (16 toggles), Boot to section, Exit from the app shortcut, Screen dimming amount, Screen dimming timeout, Time format (General; disabled upstream), History state, Country, Where to grab card thumbnails, Time format (Main UI; disabled upstream), Check for updates, Changelog, Releases / Sources links, Feedback, Notify about updates (simple), Check for updates (simple), Local auto backup, Local backup (category), Local backup / restore app data, Import subscriptions (GrayJay/PocketTube/NewPipe).
 
 ### Not applicable on PS5
 

@@ -24,14 +24,14 @@ to build and who owns which files.
 | `ProviderSource`: the data layer on the shipping provider (`scripts/test_afterglow_data.sh`) | done |
 | Row facts (section 5.5): the store, and a video's `views`, `published`, `channel_art_url`, `badges` from the service | done |
 | Row facts of the other catalogs of section 5.5 | open: with the screen that needs them, through the frame owner |
-| The mount in the app (`app/mount.cpp`, `scripts/afterglow_overlay.py`) and the Interface preference | built for the PS5; never run on a console |
+| The mount in the app (`app/mount.cpp`, `scripts/afterglow_overlay.py`) | built for the PS5; bounded console runs |
 | The console session driver for the new snapshot (`tools/console`) | open (frame owner) |
 | Every other screen (section 12) | open: one work package each |
 | The player's controls | stay the existing ones in this stage |
 
-Until every screen exists the RmlUi browser stays the interface people get:
-**Interface: Classic** is the default and Afterglow is a preview behind the
-switch.
+Afterglow is the only interface since 1.000.010: the owner removed the Classic RmlUi browser on
+2026-10-17. When the UI kit cannot start, the provider screen shows `native/youtube.rml`, a page
+with Cross to retry and Circle to close (section 12a).
 
 Decisions that are taken and not reopened here: the interface is built on the
 UI kit in slices; the kit is a pinned build input, never copied into this
@@ -748,7 +748,7 @@ shared thing a screen adds to: new `tr()` texts go into the 21 catalogs in the
 same change (`scripts/i18n_extract.py`, then the catalogs, then
 `scripts/i18n_build.py`).
 
-## 12a. In the app: the mount, the preference, the snapshot
+## 12a. In the app: the mount, the page without the kit, the snapshot
 
 `scripts/afterglow_overlay.py` (called by `prepare_native.py`) copies
 `native/afterglow` and `native/text` beside EVO's kit screens, adds them to
@@ -758,10 +758,13 @@ EVO's Makefile, ships the four faces as assets and hooks EVO in three places:
    first for the YouTube provider. EVO's kit application (the owner of the AGC
    batch and of the fonts) calls `afterglow::mount_render(batch, fonts, dt,
    width, height)` (`app/mount.cpp`), which runs one step of the frame and
-   draws its two lists. When it returns false the classic browser draws.
+   draws its two lists. When the kit did not start it returns 0 and the provider
+   screen draws `native/youtube.rml` instead: a page that says the interface could
+   not start, where Cross asks the kit to start again (`evo_hui_afterglow_retry`)
+   and Circle closes ProsperoTube (`evo_hui_afterglow_unavailable` gates the pad).
 2. **The pad.** `ProviderHostScreen::handleInput` gives the pad to
    `tube_afterglow_input()` while the interface is shown. A video chosen with
-   `Data::play()` is offered as the classic browser offers one
+   `Data::play()` is offered to the provider screen's start
    (`evo_rmlui_provider_offer_selection`) and `startSelected()` resolves and
    plays it: the player and everything in it are the existing ones. Until
    that player has the screen (the video is resolved, then its stream opened)
@@ -769,20 +772,19 @@ EVO's Makefile, ships the four faces as assets and hooks EVO in three places:
    frame whether a start is pending and can still be called back
    (`tube_afterglow_play_busy`), its status line carries the reason of a
    failure (`tube_afterglow_status`), and Circle on the player's screen calls
-   the start back as the classic browser's does (`tube_afterglow_take_cancel`),
+   the start back (`tube_afterglow_take_cancel`),
    which EVO allows only until the stream is being opened.
    `app/play_start.hpp` turns that into `Source::play_state`. Circle on
-   the interface's last screen falls through to the classic rule for Circle on
-   the main menu.
+   the interface's last screen falls through to the provider screen's rule for
+   Circle on the main menu.
 3. **The report.** `evo_hui_dev_focus_json()` answers with the document name
    `afterglow` and `Frame::snapshot_json()` while the interface is shown.
 
-**The preference.** YouTube preferences > Interface > **Interface**:
-**Classic** (the default) or **Afterglow (preview)**; stored per profile as
-`interface`. For a console session, a file `afterglow.on` in the app's data
-folder (`/data/prosperotube`) turns the interface on whatever the preference
-says, and `afterglow.off` keeps the classic browser; both are looked at once a
-second, so a session can switch without restarting the app.
+**No switch.** The Interface preference and the `afterglow.on` / `afterglow.off`
+files of the console sessions went with Classic in 1.000.010; an `interface`
+key in an older settings file is ignored. (`tools/console` still writes
+`afterglow.on` in its Afterglow stage and looks for that name in `eboot.bin`;
+it needs updating before its next run.)
 
 **The snapshot** is one JSON object: `interface` (`afterglow`), `look`,
 `screen`, `stack` (screens with their arguments), `moving`, `rail_open`,

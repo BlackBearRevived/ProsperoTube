@@ -26,12 +26,13 @@ player; a fatal decoder failure stops in the browser. An explicit replacement
 keeps the old audio during resolution, then retires its background lease before
 the selected stream/worker commits. A failed worker start stops that old audio.
 
-Ownership ends on stop, soft close, Classic switching, source/profile/selection
+Ownership ends on stop, soft close, source/profile/selection
 retirement, phone takeover or returning to any foreground Player route.
 Phone takeover clears the lease without stopping the phone's new owner.
 Voice recording/transcription, discovery/sign-in, keyboards and the frame's
-open questions/text/actions/launch keep priority over L3. Classic controls
-are unchanged. No new persistent preference or provider ownership API exists.
+open questions/text/actions/launch keep priority over L3. No new persistent
+preference or provider ownership API exists. (Afterglow is the only interface
+since 1.000.010, so there is no interface switch that ends it.)
 
 Validation: generated entry/ownership/lifecycle/discard/EOF/return sanitizer
 checks, existing picker/player dispatch checks, four-look background boards,

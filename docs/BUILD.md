@@ -248,10 +248,9 @@ bash scripts/test_recovery_handoff.sh
 bash scripts/test_elevation.sh
 bash scripts/test_subtitles.sh
 bash scripts/test_i18n.sh
-bash scripts/test_i18n_ui.sh
+bash scripts/test_fallback_page.sh
 python3 scripts/generate_fixtures.py
 PYTHONPATH=companion .venv/bin/python scripts/probe_companion.py
-bash scripts/preview_native.sh
 ```
 
 The native provider runs with AddressSanitizer/UndefinedBehaviorSanitizer and
@@ -487,16 +486,11 @@ Native chat checks run in sequence, sharing the prepared EVO tree:
 
 ```sh
 bash scripts/test_live_chat_native.sh
-bash scripts/test_live_chat_ui.sh
-bash scripts/preview_native.sh
 ```
 
-The first command prepares the tree and runs the shipping C reader under
-ASan/UBSan. The second compiles the generated EVO callbacks with the shipping
-RML and tests selection/scroll retention, removals, mode changes and setup
-cleanup. Its host pump simulates the render-time scroll restoration; PS5
-controller/render timing still needs hardware acceptance. The preview includes
-`output/preview/live-chat.png`. Do not run preparations concurrently.
+It prepares the tree and runs the shipping C reader under ASan/UBSan. (The
+classic browser's chat view and its preview went with it in 1.000.010.) Do not
+run preparations concurrently.
 
 SponsorBlock provider and generated PS5 player-path checks run in sequence:
 

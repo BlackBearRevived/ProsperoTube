@@ -825,7 +825,6 @@
         "scripts/player_controls_overlay.py: actual PlayerScreen and playback picker integration",
         "tests/test_player_preferences.c",
         "tests/test_player_controls.cpp",
-        "tests/test_live_chat_ui.cpp",
         "native/tube_profile_settings.h: account-owned last-speed preference",
         "tests/test_speed_memory.c: original active-account ownership during profile changes"
       ],
@@ -849,7 +848,6 @@
         "scripts/player_controls_overlay.py: actual PlayerScreen and playback picker integration",
         "tests/test_player_preferences.c",
         "tests/test_player_controls.cpp",
-        "tests/test_live_chat_ui.cpp",
         "native/tube_profile_settings.h: account-owned last-speed preference",
         "tests/test_speed_memory.c: original active-account ownership during profile changes"
       ],
@@ -885,7 +883,6 @@
         "scripts/video_geometry_overlay.py: actual PS5 quad sizing and playback controls",
         "tests/test_video_geometry.c",
         "tests/test_video_geometry_render.cpp",
-        "tests/test_live_chat_ui.cpp",
         "docs/VALIDATION.md: sizing, aspect/pixel and active-path geometry batches"
       ],
       "offline_status": "implemented-host-tested",
@@ -1011,7 +1008,6 @@
         "tests/test_seek_controls.cpp: shipping methods and EVO StateMachine",
         "tests/test_seek_hints.cpp",
         "tests/test_player_preferences.c",
-        "tests/test_live_chat_ui.cpp",
         "tests/test_sponsor_player.cpp"
       ],
       "offline_status": "implemented-host-tested",
@@ -1035,7 +1031,6 @@
         "scripts/time_display_overlay.py: both actual HUDs, live speed and paused clock refresh",
         "tests/test_time_display.cpp",
         "tests/test_player_preferences.c",
-        "tests/test_live_chat_ui.cpp",
         "docs/VALIDATION.md: time-display batch"
       ],
       "offline_status": "implemented-host-tested",
@@ -1056,7 +1051,6 @@
         "native/tube_provider.c: device-wide persisted pixel ratio and profile-independent render updates",
         "tests/test_video_geometry.c",
         "tests/test_video_geometry_render.cpp",
-        "tests/test_live_chat_ui.cpp",
         "docs/VALIDATION.md: aspect/pixel batch"
       ],
       "offline_status": "implemented-host-tested",
@@ -1077,7 +1071,7 @@
         "companion/innertube/library.mjs and companion/prosperotube/catalog.py: playlist occurrence context through pagination and guest/OAuth catalogs",
         "companion/innertube/playlist_context.test.mjs and tests/test_playlist_context.py: duplicates, sparse indices, profiles and HTTP/job serialization",
         "native/tube_provider.c and scripts/playlist_context_overlay.py: occurrence identity through browser focus/click, launch staging, resolution snapshots and recovery",
-        "tests/test_playlist_context.c and tests/test_live_chat_ui.cpp: repeated occurrence selection, request isolation, recovery and stale scope",
+        "tests/test_playlist_context.c: repeated occurrence selection, request isolation, recovery and stale scope",
         "companion/prosperotube/app.py and companion/innertube/remote_playlist.mjs: authenticated playback_queue jobs expose profile-owned sparse WatchNext windows; tests/test_playback_queue.py and remote_playlist.test.mjs verify bounds, occurrence identity and contradictory-position rejection",
         "native/tube_provider.c and tests/test_playlist_window.c: asynchronous native window transport validates dense/sparse occurrence maps and rejects retired selection/profile/cancellation responses",
         "Natural EOF autoplay consumes the next returned playlist occurrence after explicit queues; generated host preserves occurrence/reload ownership and player input cancels waiting; native window and generated player tests pass",

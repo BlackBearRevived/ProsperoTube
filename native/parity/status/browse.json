@@ -880,8 +880,8 @@
    "status": "done",
    "smarttube": "Shows a QR code of the video URL to open it on a phone.",
    "ps5_evidence": [
-    "native/tube_qr.h (QR encoder), native/tube_qr_page.h (link rows, share addresses, box markup), scripts/qr_overlay.py (#tube-qr panel on link: pages)",
-    "tests/test_qr.c and tests/test_qr_page.c (scripts/test_qr.sh), tests/test_qr_ui.cpp (scripts/test_qr_overlay.sh: rendered frame compared with the symbol), tests/test_links_about.c"
+    "native/tube_qr.h (QR encoder), native/tube_qr_page.h (link rows, share addresses, box markup), native/afterglow/screens/video.cpp and video_draw.cpp (the codes of a video's link page, design.cpp qr_code)",
+    "tests/test_qr.c and tests/test_qr_page.c (scripts/test_qr.sh), tests/test_links_about.c"
    ],
    "gaps": [],
    "offline_feasible": true,

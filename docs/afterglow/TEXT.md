@@ -277,11 +277,8 @@ joiners and skin tones never draw a box. Colour-bitmap fonts are refused.
 **The startup log** (#4): after the engine starts, `text: scripts latin=...
 japanese=... hebrew=... devanagari=...` names the font files that draw a
 sample of each script (`none`: boxes), and `text: faces ...` what was opened
-and how. The classic interface starts the same engine for EVO's kit screens
-(the player's controls, lists, dialogs, toasts) and logs the same lines; its
-RmlUi browser logs `classic fonts: folders ...` once and `classic fonts:
-loaded <file> for <script>` when a script first appears
-(`native/afterglow/app/rml_fonts.hpp`). `scripts/test_text.sh` checks the app's
+and how. The same engine, installed behind the kit's fonts, draws EVO's kit
+screens too (the player's controls, lists, dialogs, toasts). `scripts/test_text.sh` checks the app's
 configuration with titles in every script (`tests/text_scripts_test.cpp`).
 
 ## 6. The atlas, and numbers from this PC
