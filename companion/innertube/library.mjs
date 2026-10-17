@@ -515,11 +515,15 @@ export class Library {
         extra.video = (node, item) => this.feedback.decorate(owner, node, item);
     } else switch (input.action) {
       case 'home': feed = this.homeCatalog.root(owner,await client.getHomeFeed(),client,true,!flags || flags.has('watched_home')); break;
+      // A TV sign-in's own session answers watch-next in the TV layout, which
+      // youtubei.js cannot read (getInfo threw a TypeError): related videos are
+      // public, so a TV sign-in reads them, their filters and pages as Guest.
       case 'suggestions': {
-        const info=await client.getInfo(input.id);
+        const reader=profile.oauth ? await this.client('guest', where) : client;
+        const info=await reader.getInfo(input.id);
         if(info?.basic_info?.id!==input.id)
           throw new LibraryError('upstream_format','YouTube returned suggestions for a different video.',502);
-        feed=this.suggestionFilters.root(owner,info,client);break;
+        feed=this.suggestionFilters.root(owner,info,reader);break;
       }
       // A TV sign-in's own session answers a search in the TV layout, which the
       // search reader does not know: every search of a signed-in profile came back

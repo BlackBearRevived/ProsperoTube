@@ -3966,6 +3966,20 @@ static int typed_search_fallback(Request *r, const char *code, int status) {
     r->guest_retry = 1; r->job[0] = 0; r->deadline = now_ms() + 65000;
     begin(r); return 1;
 }
+/* Related videos (Up next) that failed: the log says why by the service's error code and the HTTP
+ * status only, never the video, the profile or an address; the player's list shows the message. */
+static char g_related_failure[160];
+static void related_failure(const Request *r, const char *code, const char *message, int status) {
+    if (strncmp(r->parent, "library:suggestions:", 20)) return;
+    const size_t length = code ? strlen(code) : 0;
+    const int named = length && length <= 40 && strspn(code, "abcdefghijklmnopqrstuvwxyz_") == length;
+    if (evo_boot_log)
+        evo_boot_log("ProsperoTube related videos: page %d failed code=%s status=%d", r->page, named ? code : "none", status);
+    copy(g_related_failure, sizeof g_related_failure, message ? message : "");
+    for (size_t i = 0; g_related_failure[i]; ++i) if ((unsigned char)g_related_failure[i] < 32) g_related_failure[i] = ' ';
+    if (strstr(g_related_failure, "://") || strstr(g_related_failure, "Bearer")) g_related_failure[0] = 0;
+    embedded_wording(g_related_failure, sizeof g_related_failure);
+}
 static int search_fallback(Request *r, const char *code) {
     if (!r->library_search || r->page || strcmp(r->parent, g_search_feed.key) ||
         (strcmp(code, "library_unavailable") && strcmp(code, "unknown_operation"))) return 0;
@@ -4318,6 +4332,7 @@ static void response(int ok, int status, const char *body, size_t size, void *ud
         const cJSON *error = root ? cJSON_GetObjectItemCaseSensitive(root, "error") : NULL;
         if (typed_search_fallback(r, str(error, "code"), status)) { cJSON_Delete(root); return; }
         if (status == 404 || status == 410) resolve_failure(r,error);
+        related_failure(r, str(error, "code"), str(error, "message"), status);
         auth_request_error(r, *str(error, "message") ? str(error, "message") : g_embedded ? "The built-in YouTube service did not answer. Retry." : "Could not reach the companion. Check that it is running and the LAN address is correct.");
         /* A refused field or a new pairing means the companion is not the one that was read. */
         if (status == 401 || status == 422) companion_forget();
@@ -4368,6 +4383,7 @@ static void response(int ok, int status, const char *body, size_t size, void *ud
             cJSON_Delete(root); return;
         }
         if (!strcmp(state,"failed")) resolve_failure(r,error);
+        related_failure(r, str(error, "code"), str(error, "message"), status);
         auth_request_error(r, *str(error, "message") ? str(error, "message") : "The request was cancelled or could not be completed.");
         cJSON_Delete(root); complete(r, 0); return;
     }
@@ -8546,6 +8562,15 @@ static tube_player_menu_row_t *player_menu_add(const char *id, const char *title
 }
 static void player_menu_items(int ok, const evo_provider_item_t *items, int count, int more, void *ud) {
     if (!g_player_menu.serial || (unsigned)(uintptr_t)ud != g_player_menu.serial) return;
+    /* Up next that failed or came back empty says so and offers to ask again. */
+    const int related = !strncmp(g_player_menu.parent, "library:suggestions:", 20);
+    if (!ok && related) {
+        g_player_menu.count = g_player_menu.base;
+        player_menu_add("account:notice", "Up next could not be loaded",
+            *g_related_failure ? g_related_failure : "Check the connection, then try again", 1);
+        player_menu_add("retry:", "Try again", "Load Up next again", 1);
+        g_related_failure[0] = 0; g_player_menu.state = 1; return;
+    }
     if (!ok) {
         g_player_menu.state = -1; return;   /* the reason is the provider's last error */
     }
@@ -8582,6 +8607,10 @@ static void player_menu_items(int ok, const evo_provider_item_t *items, int coun
     if (more && g_player_menu.page + 1 < LIBRARY_PAGES) player_menu_add("more:", "More results", "Load the next page of this list", 1);
     if (!strncmp(g_player_menu.parent, "link:", 5) && g_player_menu.count)
         player_menu_add(g_player_menu.parent, "Show QR codes", "Stops this video and opens these links with their QR codes", 1);
+    if (!g_player_menu.count && related) {
+        player_menu_add("account:notice", "No related videos for this video", "YouTube listed none this time", 1);
+        player_menu_add("retry:", "Try again", "Load Up next again", 1);
+    }
     if (!g_player_menu.count) player_menu_add("account:notice", "Nothing is listed here", "Circle returns", 1);
     g_player_menu.state = 1;
 }
@@ -8595,7 +8624,7 @@ static int player_menu_list(const char *parent, int page, const char *title, int
         g_player_menu.root = root;
     } else if (g_player_menu.count && !strcmp(g_player_menu.rows[g_player_menu.count - 1].id, "more:")) --g_player_menu.count;
     g_player_menu.base = g_player_menu.count; g_player_menu.page = page;
-    g_player_menu.state = 0; g_player_menu.message[0] = 0;
+    g_player_menu.state = 0; g_player_menu.message[0] = 0; g_related_failure[0] = 0;
     player_menu_snapshot();
     char target[EVO_PROVIDER_MAX_ITEM_ID]; copy(target, sizeof target, g_player_menu.parent);
     g_player_menu.calling = 1;
@@ -8633,6 +8662,10 @@ int tube_player_menu_open(int index) {
     if (index < 0 || index >= g_player_menu.count || g_player_menu.state != 1 || !*player_video()) return TUBE_MENU_NOTHING;
     const tube_player_menu_row_t *row = &g_player_menu.rows[index];
     if (!strcmp(row->id, "more:")) return player_menu_list(g_player_menu.parent, g_player_menu.page + 1, g_player_menu.title, g_player_menu.root);
+    if (!strcmp(row->id, "retry:")) { /* the same page again, in place of the notice and this row */
+        g_player_menu.count = g_player_menu.base;
+        return player_menu_list(g_player_menu.parent, g_player_menu.page, g_player_menu.title, g_player_menu.root);
+    }
     if (!strncmp(row->id, "account:notice", 14) || !strncmp(row->id, "settings:", 9) || !strncmp(row->id, "link:row:", 9)) return TUBE_MENU_NOTHING;
     /* The QR codes are drawn by the browser's link page: the row of a links list leaves for it. */
     if (!strncmp(row->id, "link:", 5) && !strcmp(row->id, g_player_menu.parent)) return player_browse(1, row->id, "Share link");

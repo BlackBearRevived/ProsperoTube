@@ -5,6 +5,14 @@
 #include "test_native.c"
 #undef main
 #include "tube_player_extra.h"
+#include <stdarg.h>
+static char boot_log[2048];
+void evo_boot_log(const char *format, ...) {
+    va_list args; va_start(args, format);
+    const size_t used = strlen(boot_log);
+    vsnprintf(boot_log + used, sizeof boot_log - used, format, args); va_end(args);
+    strncat(boot_log, "\n", sizeof boot_log - strlen(boot_log) - 1);
+}
 static const evo_provider_t *p;
 static evo_stream_choice_t offered[4], playing;
 static int offered_count;
@@ -148,6 +156,32 @@ int main(void) {
         assert(((unsigned char)line[0] & 0xc0) != 0x80 && (!*line || (unsigned char)line[strlen(line) - 1] != 0xc3));
     }
     assert(accented == 60);
+
+    /* Up next that fails says so with a row to try again, and the log names why by code only;
+     * an empty one says that YouTube listed none, with the same row. */
+    boot_log[0] = 0;
+    assert(tube_player_menu_begin(TUBE_PLAYER_SUGGESTIONS) == TUBE_MENU_OPENED && tube_player_menu_status() == 0);
+    poll_job("{\"state\":\"failed\",\"error\":{\"code\":\"upstream_failure\",\"message\":\"YouTube could not complete this operation.\"}}");
+    assert(tube_player_menu_status() == 1 && tube_player_menu_count() == 2);
+    assert(!strcmp(tube_player_menu_row(0)->title, "Up next could not be loaded") &&
+           !strcmp(tube_player_menu_row(0)->detail, "YouTube could not complete this operation."));
+    assert(!strcmp(tube_player_menu_row(1)->id, "retry:") && !strcmp(tube_player_menu_row(1)->title, "Try again"));
+    assert(strstr(boot_log, "ProsperoTube related videos: page 0 failed code=upstream_failure status=200") && !strstr(boot_log, "abcdefghijk"));
+    assert(tube_player_menu_open(0) == TUBE_MENU_NOTHING);
+    assert(tube_player_menu_open(1) == TUBE_MENU_OPENED && tube_player_menu_status() == 0 && !tube_player_menu_count());
+    assert(pending_count == 1 && strstr(pending[0].body, "\"action\":\"suggestions\"") && strstr(pending[0].body, "\"id\":\"abcdefghijk\""));
+    poll_job("{\"state\":\"done\",\"result\":{\"items\":[],\"has_more\":false}}");
+    assert(tube_player_menu_status() == 1 && tube_player_menu_count() == 2);
+    assert(!strcmp(tube_player_menu_row(0)->title, "No related videos for this video") && !strcmp(tube_player_menu_row(1)->id, "retry:"));
+    assert(tube_player_menu_open(1) == TUBE_MENU_OPENED && tube_player_menu_status() == 0);
+    poll_job("{\"state\":\"done\",\"result\":{\"items\":[{\"id\":\"bcdefghijkl\",\"title\":\"Second\"}],\"has_more\":false}}");
+    assert(tube_player_menu_status() == 1 && tube_player_menu_count() == 1 && !strcmp(tube_player_menu_row(0)->id, "bcdefghijkl"));
+    /* Other lists keep their failed state. */
+    assert(tube_player_menu_begin(TUBE_PLAYER_DESCRIPTION) == TUBE_MENU_OPENED);
+    poll_job("{\"state\":\"failed\",\"error\":{\"code\":\"upstream_failure\",\"message\":\"YouTube could not complete this operation.\"}}");
+    assert(tube_player_menu_status() == -1 && !tube_player_menu_count());
+    const char *logged = strstr(boot_log, "related videos:");
+    assert(logged && !strstr(logged + 1, "related videos:"));
 
     /* Choosing a video ends playback and hands it to the host with its group. */
     assert(tube_player_menu_begin(TUBE_PLAYER_SUGGESTIONS) == TUBE_MENU_OPENED);
