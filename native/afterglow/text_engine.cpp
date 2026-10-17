@@ -53,26 +53,7 @@ void utf8(std::uint32_t code, char out[5])
 
 std::unique_ptr<TextEngine> TextEngine::create(Platform &platform, const TextSetup &setup, std::string *error)
 {
-    using tube::text::FaceRole;
-    tube::text::Config config;
-    // The interface faces first: line metrics come from the first Latin face.
-    if (!setup.regular.empty())
-        config.faces.push_back({setup.regular, 0, FaceRole::latin, false, 0});
-    if (!setup.semibold.empty())
-        config.faces.push_back({setup.semibold, 0, FaceRole::latin, true, 0});
-    if (!setup.display.empty())
-        config.faces.push_back({setup.display, 0, FaceRole::latin, false, 1});
-    if (!setup.mono.empty())
-        config.faces.push_back({setup.mono, 0, FaceRole::latin, false, 2});
-    for (const tube::text::FaceSpec &face : setup.faces)
-        config.faces.push_back(face);
-    config.font_dirs = setup.font_dirs;
-    config.discover = !setup.font_dirs.empty();
-    config.language = setup.language;
-    config.pixel_scale = setup.pixel_scale;
-    config.page_size = setup.page_size;
-    config.max_pages = setup.max_pages;
-    config.emoji = tube::text::EmojiPolicy::strip;
+    const tube::text::Config config = text_config(setup);
     std::string why;
     std::unique_ptr<tube::text::Context> context = tube::text::Context::create(config, &why);
     if (!context)
@@ -83,6 +64,17 @@ std::unique_ptr<TextEngine> TextEngine::create(Platform &platform, const TextSet
     }
     for (const std::string &line : context->messages())
         platform.log(("text: " + line).c_str());
+    // What only a console can show (#4): which of its fonts (and the app's) draw which script.
+    platform.log(("text: scripts " + script_report(*context)).c_str());
+    std::string faces = context->describe(); // in lines the app's log keeps whole
+    while (!faces.empty())
+    {
+        std::size_t cut = faces.size() <= 400 ? faces.size() : faces.rfind(", ", 400);
+        if (cut == std::string::npos || cut == 0)
+            cut = std::min<std::size_t>(400, faces.size());
+        platform.log(("text: faces " + faces.substr(0, cut)).c_str());
+        faces.erase(0, faces.compare(cut, 2, ", ") == 0 ? cut + 2 : cut);
+    }
     return std::unique_ptr<TextEngine>(new TextEngine(platform, std::move(context)));
 }
 

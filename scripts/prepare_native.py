@@ -508,6 +508,9 @@ static void run_command(const char *line)
     apply_i18n_overlay(replace, player, WORK, ROOT)
     # The Afterglow interface: sources, fonts and its three hooks in EVO (scripts/afterglow_overlay.py).
     afterglow_overlay.apply(ROOT, WORK, replace, player)
+    # Every script in the classic interface too (#4, scripts/text_overlay.py).
+    import text_overlay
+    text_overlay.apply(ROOT, WORK, replace, player)
     # The quality and audio track of the playing video in both interfaces' playback options.
     from stream_choice_overlay import apply as apply_stream_choice
     apply_stream_choice(replace, player)

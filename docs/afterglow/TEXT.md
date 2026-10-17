@@ -269,6 +269,20 @@ joiners and skin tones never draw a box. Colour-bitmap fonts are refused.
 - Texts longer than `max_codepoints` are cut.
 - Scripts the console has no font for (Hebrew, Devanagari, Telugu, Tamil,
   Bengali and others, per `docs/LOCALIZATION.md`) need a face the app carries.
+  The app carries two (`kCarriedFaces` in `native/afterglow/text_setup.hpp`,
+  asked after the interface's faces and before the console's): EVO's DejaVu
+  Sans (Hebrew, Armenian, Georgian) and Noto Sans Devanagari
+  (`native/fonts`). Tamil, Telugu and Bengali still have none.
+
+**The startup log** (#4): after the engine starts, `text: scripts latin=...
+japanese=... hebrew=... devanagari=...` names the font files that draw a
+sample of each script (`none`: boxes), and `text: faces ...` what was opened
+and how. The classic interface starts the same engine for EVO's kit screens
+(the player's controls, lists, dialogs, toasts) and logs the same lines; its
+RmlUi browser logs `classic fonts: folders ...` once and `classic fonts:
+loaded <file> for <script>` when a script first appears
+(`native/afterglow/app/rml_fonts.hpp`). `scripts/test_text.sh` checks the app's
+configuration with titles in every script (`tests/text_scripts_test.cpp`).
 
 ## 6. The atlas, and numbers from this PC
 

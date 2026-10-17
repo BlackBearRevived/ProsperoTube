@@ -280,6 +280,9 @@ class Context
     void prewarm(std::string_view text, const Style &style);
     // True when every cluster of the text has a glyph (after the emoji policy).
     bool can_draw(std::string_view text);
+    // The file names of the faces that draw the text, in the order first used, and "none" when a
+    // cluster has no face: for the log line that says which font serves which script.
+    std::string faces_for(std::string_view text);
     // The text as one line no wider than max_width: itself when it fits, else cut at a cluster with
     // the mark (U+2026, or three full stops when no face has it) at the cut end. For callers that
     // keep strings; the string measures within max_width when it is laid out again.

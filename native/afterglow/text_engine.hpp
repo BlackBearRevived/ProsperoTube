@@ -18,6 +18,7 @@
 
 #include "afterglow/base.hpp"
 #include "afterglow/platform.hpp"
+#include "afterglow/text_setup.hpp"
 
 #include "tube_text.hpp"
 
@@ -28,25 +29,6 @@
 
 namespace afterglow
 {
-
-struct TextSetup
-{
-    // The faces the approved boards used, as font files: Latin, Greek and
-    // Cyrillic are drawn with them.
-    std::string regular;  // Inter Regular
-    std::string semibold; // Inter SemiBold
-    std::string display;  // Montserrat Medium
-    std::string mono;     // DejaVu Sans Mono
-    // Every other script: folders whose known fonts are found by name (the
-    // console's /preinst/common/font) and faces named outright (the host's
-    // stand-ins), asked in this order.
-    std::vector<std::string> font_dirs;
-    std::vector<tube::text::FaceSpec> faces;
-    std::string language;     // the interface language ("ja-JP"): which Han forms are preferred
-    float pixel_scale = 1.0f; // output pixels per virtual pixel: 1 at 1080p, 2 at 4K
-    int page_size = 2048;     // one page of the glyph atlas, pixels a side
-    int max_pages = 2;
-};
 
 class TextEngine final : public gfx::Font::Shaper
 {

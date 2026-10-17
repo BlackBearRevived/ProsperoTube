@@ -452,6 +452,27 @@ bool Context::can_draw(std::string_view text)
     return impl_->shaped(text, Style{}, constraints).missing == 0;
 }
 
+std::string Context::faces_for(std::string_view text)
+{
+    Constraints constraints;
+    constraints.max_lines = 0;
+    const Shaped &shaped = impl_->shaped(text, Style{}, constraints);
+    std::vector<int> used;
+    for (const ShapedGlyph &glyph : shaped.glyphs)
+        if (glyph.face >= 0 && std::find(used.begin(), used.end(), glyph.face) == used.end())
+            used.push_back(glyph.face);
+    std::string names;
+    for (const int face : used)
+    {
+        const std::string &path = impl_->fonts.path(face);
+        const std::size_t slash = path.find_last_of("/\\");
+        names += (names.empty() ? "" : "+") + (slash == std::string::npos ? path : path.substr(slash + 1));
+    }
+    if (shaped.missing > 0 || names.empty())
+        names += names.empty() ? "none" : "+none";
+    return names;
+}
+
 std::string Context::fit(std::string_view text, const Style &style, float max_width, Ellipsis ellipsis)
 {
     if (ellipsis == Ellipsis::none || !(max_width > 0.0f))

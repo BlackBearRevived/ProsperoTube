@@ -4,6 +4,27 @@ For the next person or agent who picks up ProsperoTube. Read this first, then
 [Status](STATUS.md), the [README](../README.md) roadmap and
 [Afterglow's architecture](afterglow/ARCHITECTURE.md). Written 2026-10-14.
 
+## Non-Latin titles and scrambled thumbnails, issues 4 and 5 (2026-10-17)
+
+Issue 4: the classic browser's faces had no Japanese, Chinese, Korean, Thai
+or Devanagari (boxes), EVO's kit screens in the classic interface had no text
+engine (the kit's baked faces draw a missing letter as `?`), and Afterglow had
+no face for Hebrew or Devanagari. Now the classic browser loads the console's
+fonts as RmlUi fallbacks when a script first appears and orders/joins
+right-to-left text with FriBidi (`native/afterglow/app/rml_fonts.cpp`), the
+kit screens get the text engine in Classic too (`kit_text.hpp`), and both carry
+Noto Sans Devanagari (`native/fonts`) plus EVO's DejaVu Sans. Host checks:
+`scripts/test_classic_fonts.sh`, `scripts/test_text.sh`. Console proof still
+needed: the `classic fonts:` and `text: scripts` log lines (folder listed,
+which file per script).
+
+Issue 5: the console renderer handed RmlUi the evo:mem registry's own texture
+and freed it on eviction (24 MiB, about 48 posters) while cards kept drawing
+it; cut-short downloads and cache files decoded into garbage. Fixed in
+`scripts/artwork_overlay.py`, `native/tube_picture_check.h`; stress tests
+`scripts/test_art_lifetime.py` and the picture stress in
+`scripts/test_afterglow_data.sh`. Console proof: a long Home scroll in Classic.
+
 ## Title ID corrected to PPSA99012 (2026-10-17)
 
 ProsperoTube's title ID is `PPSA99012`, the ID reserved for it in the
