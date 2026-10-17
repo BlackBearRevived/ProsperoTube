@@ -5,8 +5,7 @@ transport and the console's updater only into one that carries the built-in
 service, whose client and root certificates they use. A companion-only package
 links the same functions and they do nothing.
 
-The host shows the updater's notices, redraws About while an update row has
-the focus and its state changes, and once the new files are in place ends the
+The host shows the updater's notices and, once the new files are in place ends the
 app the way a disconnecting phone can: media released, GPU parked, then the
 PS5's own exit (scripts/phone_exit_overlay.py). A parked app would keep running
 the old program. SPDX-License-Identifier: GPL-3.0-or-later
@@ -20,7 +19,6 @@ KIT_HEADERS = ("self_update.h", "self_update_sha256.h", "self_update_protocol.h"
 HOST = '''    // ProsperoTube update messages.
     if (m_providerId == "youtube") {
         if (const char* notice = tube_update_app_take_notice()) toast("UPDATE", notice);
-        if (tube_update_app_take_refresh(evo_rmlui_provider_get_focused_id())) evo_rmlui_provider_reload();
         if (tube_update_app_take_restart()) { Application::getInstance().requestAutoClose(); return; }
     }
     // End ProsperoTube update messages.

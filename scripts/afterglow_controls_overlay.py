@@ -1,9 +1,9 @@
-"""Afterglow's player button map; Classic and legacy aliases stay intact."""
+"""Afterglow's player button map; EVO's legacy aliases stay intact."""
 
 PLAYER_INPUT = r'''
 #if defined(EVO_AGC_DEVICE)
     // ProsperoTube H1: modal notices and scrubbing keep ownership of the pad.
-    if (tube_afterglow_enabled() && (pressed & (PadButtons::Triangle | PadButtons::Square | PadButtons::Options))) {
+    if (pressed & (PadButtons::Triangle | PadButtons::Square | PadButtons::Options)) {
         tube_sponsor_skip_t notice;
         if (playback->isScrubbing() || tube_phone_owns_media() ||
             tube_sponsor_prompt(playback->getPositionSeconds()) || tube_sponsor_last_skip(&notice)) return true;

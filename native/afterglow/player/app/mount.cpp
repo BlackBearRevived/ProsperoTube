@@ -968,7 +968,7 @@ extern "C" void tube_afterglow_caption_tab(int tab, int first, int total) {
 extern "C" void tube_afterglow_video_prepare(int eligible,float dt) {
     auto &mount=afterglow::mount();
     tube_video_destination_reset();
-    mount.video_eligible = eligible && tube_afterglow_enabled();
+    mount.video_eligible = eligible != 0;
     if (!mount.player) return;
     const int side=mount.video_eligible?tube_player_chat_mode():0;
     mount.player->prepare_video(side,dt);

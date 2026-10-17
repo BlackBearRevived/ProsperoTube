@@ -18,7 +18,7 @@ def apply(root,work,replace,player):
                     m_playbackController->setPaused(false);
                 tube_background_play_clear();
             }
-            else if (m_softClose || !tube_afterglow_enabled() || !m_playbackController ||
+            else if (m_softClose || !m_playbackController ||
                 !m_playbackController->isActive() ||
                 !tube_background_play_matches(tube_caption_selection(),tube_browse_profile())) {
                 if (m_playbackController && m_playbackController->isActive()) m_playbackController->stopPlayback();

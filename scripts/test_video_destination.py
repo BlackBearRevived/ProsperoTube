@@ -31,8 +31,8 @@ source=r"""
 struct Rect{float x,y,w,h;};
 struct FakePlayer {int side=0;void prepare_video(int s,float){side=s;}Rect video_rect(){return side==1?Rect{552,164,1312,738}:Rect{56,164,1312,738};}} player;
 namespace afterglow {struct Mount{bool video_eligible=false;FakePlayer*player=&::player;};static Mount instance;static Mount&mount(){return instance;}}
-static bool afterglow_on=true;static int chat=2;
-static int tube_afterglow_enabled(){return afterglow_on;}static int tube_player_chat_mode(){return chat;}
+static int chat=2;
+static int tube_player_chat_mode(){return chat;}
 """+body+r"""
 struct PlayerScreen{bool stats=false;bool isStatsForNerdsVisible(){return stats;}} screen;
 struct Manager{void*current=&screen;void*getCurrentScreen(){return current;}} manager;
@@ -74,7 +74,6 @@ int main(){
     active();screen.stats=true;lease();full();screen.stats=false;
     active();phone=true;lease();full();phone=false;
     active();s_upcmp.state=1;lease();full();s_upcmp.state=0;
-    active();afterglow_on=false;lease();full();afterglow_on=true;
     active();chat=0;lease();full();chat=2;
     active();afterglow::instance.player=nullptr;lease();full();afterglow::instance.player=&player;
     for(float bad:{NAN,INFINITY,-1.f}){tube_video_destination_set(bad,0,1312,738);full();tube_video_destination_set(56,0,bad,738);full();}

@@ -43,29 +43,22 @@ void tube_update_set_notify(tube_update *update, int enabled);
 void tube_update_skip(tube_update *update, const char *version);
 int tube_update_take_offer(tube_update *update);
 /* ---- The app's one updater (tube_update_app.c). Main thread. ---- */
-typedef struct tube_update_row { char id[64], title[160], detail[200]; } tube_update_row;
 /* Creates the signed catalog/helper adapter. Safe to call again. */
 void tube_update_app_init(void);
 void tube_update_app_shutdown(void);
 /* Every frame: starts the catalog check once `service_ready`. */
 void tube_update_app_tick(int service_ready);
-/* About's rows: "settings:update:<action>" ids, and "description:update" for
- * the release notes page. Returns how many were written. */
-int tube_update_app_rows(tube_update_row *rows, int capacity);
 /* A selected row's action ("check", "notify", "install", "cancel", "apply", "skip", "discard"). 1 = known. */
 int tube_update_app_action(const char *action);
 /* Startup offer is retained until the visible interface can present it. */
 int tube_update_app_offer(tube_update_status *status);
 void tube_update_app_dismiss_offer(void);
-void tube_update_app_classic_notice(void);
 int tube_update_app_progress(tube_update_status *status);
 /* Release notes for the reader, and the title of that page. "" = none. */
 const char *tube_update_app_notes(void);
 const char *tube_update_app_notes_title(void);
-/* One-shot messages for the host: a notice to show (NULL = none), the list to
- * redraw (only while `focused_id` is one of the update rows), the app to close. */
+/* One-shot messages for the host: a notice to show (NULL = none), the app to close. */
 const char *tube_update_app_take_notice(void);
-int tube_update_app_take_refresh(const char *focused_id);
 int tube_update_app_take_restart(void);
 /* Tests: the updater the app functions use, replacing the console's (the
  * caller frees it), and the clock in seconds. */

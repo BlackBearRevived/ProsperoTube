@@ -51,23 +51,13 @@ def apply_sponsor_overlay(replace, player):
     replace(screen, '            playback->seekTo(target); toast("SPONSORBLOCK", "Skipped an optional segment");', '''            const double from = playback->getPositionSeconds();
             if (playback->seekTo(target, false)) {
                 tube_sponsor_skip_started(from, target);
-                if (tube_sponsor_show_message()) {
-#if defined(EVO_AGC_DEVICE)
-                    if (!tube_afterglow_enabled())
-#endif
-                        toast("SPONSORBLOCK", "Skipped an optional segment");
-                }
+                /* The Afterglow player says so in its own notice, with Undo. */
             } else toast("SPONSORBLOCK", "Unable to seek");''')
     replace(screen, '''        double target = tube_skip_target(playback->getPositionSeconds());
         if (target >= 0 && target < playback->getDurationSeconds()) {''', '''        double target = tube_skip_target(playback->getPositionSeconds());
         if (tube_sponsor_finish(target, playback->getDurationSeconds())) {
             tube_sponsor_skip_started(playback->getPositionSeconds(), target);
-            if (tube_sponsor_show_message()) {
-#if defined(EVO_AGC_DEVICE)
-                if (!tube_afterglow_enabled())
-#endif
-                    toast("SPONSORBLOCK", "Skipped the final segment");
-            }
+            /* The Afterglow player says so in its own notice. */
             playback->setPaused(true);
             return;
         }
@@ -78,7 +68,7 @@ def apply_sponsor_overlay(replace, player):
     replace(screen, '    // Scrub hold update', '''#if defined(EVO_AGC_DEVICE)
     // ProsperoTube SponsorBlock Undo: the interactive notice owns Cross.
     tube_sponsor_skip_t skipped;
-    if (!m_showStatsForNerds && tube_afterglow_enabled() && tube_sponsor_last_skip(&skipped) &&
+    if (!m_showStatsForNerds && tube_sponsor_last_skip(&skipped) &&
         (pressed & PadButtons::Cross) && !(pressed & PadButtons::Circle)) {
         if (playback->isLiveSource() || playback->isScrubbing() || (evo_pb_is_complete() && !tube_sponsor_completed()) ||
             evo_demux_is_seeking() || g_pp_pb.seek_discarding || pb_prebuffer_hold) return true;

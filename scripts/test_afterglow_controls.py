@@ -9,7 +9,7 @@ def part(source,start,end):
  a=source.index(start);return source[a:source.index(end,a)]
 mapcode=part(screen,'#if defined(EVO_AGC_DEVICE)\n    // ProsperoTube H1:', '    // ProsperoTube D-pad actions')
 aliases=part(screen,'    if (pressed & PadButtons::Down) {','    /*\n     * Subtitle delay sync:')
-offer=part(screen,'#if defined(EVO_AGC_DEVICE)\n    if (tube_afterglow_enabled()', '    if (pressed && (tube_playlist_eof_pending()')
+offer=part(screen,'#if defined(EVO_AGC_DEVICE)\n    if (!tube_phone_owns_media() && pressed &&\n        tube_next_offer_input(', '    if (pressed && (tube_playlist_eof_pending()')
 rows=part(audio,'    // ProsperoTube H1 details:', '    // End ProsperoTube H1 details rows.')
 actions=part(audio,'    // ProsperoTube H1 details actions.', '    // End ProsperoTube H1 details actions.')
 # Those dispatch paths must stay before the remap, in the same live PlayerScreen.
@@ -36,19 +36,22 @@ code=r'''
 namespace PadButtons{enum:unsigned{Triangle=1,Square=2,Options=4,Down=8,R2=16,Cross=32,Circle=64,Left=128,Right=256,Up=512};}
 enum class ScreenId{Player,SubtitlePicker,AudioTrackPicker,MediaInfo};
 enum class ViewMode{Fit,Fill,Stretch};
-static bool enabled=true,phone=false,ask=false,undo=false,offered=false;
+static bool phone=false,ask=false,undo=false,offered=false;
 static int requested=-1,stats=0;
 static constexpr int TUBE_PICKER_OPTIONS=0,TUBE_PICKER_SUGGESTIONS=1;
 static int tube_phone_owns_media(){return phone;}
 static void tube_extra_picker_request(int n){requested=n;}
 #if defined(EVO_AGC_DEVICE)
-static int tube_afterglow_enabled(){return enabled;}
 struct tube_sponsor_skip_t{};
 static int tube_sponsor_last_skip(tube_sponsor_skip_t*){return undo;}
 static const char*tube_sponsor_prompt(double){return ask?"ask":nullptr;}
 static int tube_next_offer_input(int,bool,bool){return offered;}
 #endif
-static int tube_afterglow_picker_active(){return enabled;}
+#if defined(EVO_AGC_DEVICE)
+static int tube_afterglow_picker_active(){return 1;}
+#else
+static int tube_afterglow_picker_active(){return 0;}
+#endif
 static void toast(const char*,const char*){}
 static void toggleStatsForNerds(){++stats;}
 static bool m_showStatsForNerds;
@@ -74,19 +77,21 @@ static void activate(Kind kind){auto sm=&manager;Entry e;e.kind=kind;
 }
 static void reset(){controller=Playback{};manager=Manager{};phone=ask=undo=offered=false;requested=-1;stats=0;}
 int main(){
- for(bool mode:{false,true}){enabled=mode;
+ {
+ // Afterglow is the interface on the console (1.000.010); the host build keeps EVO's own bindings.
 #if defined(EVO_AGC_DEVICE)
- const bool mapped=mode;
+ const bool mode=true;
 #else
- const bool mapped=false;
+ const bool mode=false;
 #endif
+ const bool mapped=mode;
  for(unsigned key:{PadButtons::Triangle,PadButtons::Square,PadButtons::Options}){
   reset();assert(dispatch(key));
   if(mapped){assert(controller.aspects==0&&stats==0&&manager.navigations==1);
    assert(manager.at==(key==PadButtons::Square?ScreenId::SubtitlePicker:ScreenId::AudioTrackPicker));
    assert(requested==(key==PadButtons::Triangle?TUBE_PICKER_SUGGESTIONS:key==PadButtons::Options?TUBE_PICKER_OPTIONS:-1));
   }else{assert(controller.aspects==0);assert(stats==(key==PadButtons::Options));
-   // Classic: Triangle lists the suggested videos; video sizing lives in the playback options.
+   // EVO's bindings: Triangle lists the suggested videos; video sizing lives in the playback options.
    assert(manager.navigations==(key!=PadButtons::Options));
    if(key==PadButtons::Square)assert(manager.at==ScreenId::MediaInfo);
    if(key==PadButtons::Triangle){assert(manager.at==ScreenId::AudioTrackPicker&&requested==TUBE_PICKER_SUGGESTIONS);
@@ -113,4 +118,4 @@ with tempfile.TemporaryDirectory(prefix='tube-afterglow-map-') as temp:
   binary=temp/('device' if define else 'host')
   subprocess.run([os.environ.get('CXX','c++'),'-std=c++17','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-fno-omit-frame-pointer',*define,str(temp/'test.cpp'),'-o',str(binary)],check=True)
   subprocess.run([str(binary)],check=True)
-print('PASS: generated Afterglow map, Classic bindings (Triangle = suggested videos), aliases, modal ownership, hints and media/statistics actions; host/device guards')
+print('PASS: generated Afterglow map, EVO bindings on the host (Triangle = suggested videos), aliases, modal ownership, hints and media/statistics actions; host/device guards')

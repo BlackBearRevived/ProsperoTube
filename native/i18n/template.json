@@ -412,12 +412,6 @@
    ]
   },
   {
-   "source": "Afterglow (preview)",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Ajay Ramachandran and contributors; CC BY-NC-SA 4.0; dearrow.ajay.app",
    "context": [
     "browser"
@@ -507,12 +501,6 @@
    "source": "An import file is still being read. Retry in a moment.",
    "context": [
     "status"
-   ]
-  },
-  {
-   "source": "An update is available. Open Settings, About to read what is new and update.",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -1416,14 +1404,6 @@
    ]
   },
   {
-   "source": "Checking and unpacking: {0}% - select to cancel",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "n"
-  },
-  {
    "source": "Chile",
    "context": [
     "browser"
@@ -1708,12 +1688,6 @@
    ]
   },
   {
-   "source": "Classic",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Classic ProsperoTube",
    "context": [
     "browser"
@@ -1721,12 +1695,6 @@
   },
   {
    "source": "Classic colours",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Classic is complete; Afterglow is a preview of the new interface",
    "context": [
     "browser"
    ]
@@ -1843,12 +1811,6 @@
   },
   {
    "source": "Closes ProsperoTube",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Closes ProsperoTube so the helper can replace its files; open it again after the notification",
    "context": [
     "browser"
    ]
@@ -2560,12 +2522,6 @@
    ]
   },
   {
-   "source": "Discard the prepared update",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Discover",
    "context": [
     "afterglow",
@@ -2686,22 +2642,6 @@
    "context": [
     "afterglow"
    ]
-  },
-  {
-   "source": "Downloading: {0}% - select to cancel",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "n"
-  },
-  {
-   "source": "Downloads {0} MB, checks it against the signed catalog and prepares the new version",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "n"
   },
   {
    "source": "Duration",
@@ -3953,12 +3893,6 @@
    ]
   },
   {
-   "source": "Its files are listed on the release page: Releases and source code has the address",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Its new videos stop appearing under Subscriptions.",
    "context": [
     "afterglow"
@@ -5093,12 +5027,6 @@
    "source": "No messages yet.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "No notice at start for this version; it stays listed here",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -6801,18 +6729,6 @@
    ]
   },
   {
-   "source": "Release notes",
-   "context": [
-    "browser"
-   ]
-  },
-  {
-   "source": "Release notes; L2 / R2 scroll",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Release playback, then close from the PS5 switcher",
    "context": [
     "browser"
@@ -7174,12 +7090,6 @@
    ]
   },
   {
-   "source": "Removes the downloaded version; the installed one stays",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "Removes the whole watch history of this account",
    "context": [
     "browser"
@@ -7409,14 +7319,6 @@
    "context": [
     "kit"
    ]
-  },
-  {
-   "source": "Restart to finish updating to {0}",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "s"
   },
   {
    "source": "Restore or delete a backup",
@@ -8783,14 +8685,6 @@
    ]
   },
   {
-   "source": "Skip version {0}",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "s"
-  },
-  {
    "source": "Skip with message",
    "context": [
     "browser"
@@ -8812,12 +8706,6 @@
   },
   {
    "source": "Skipped an optional segment",
-   "context": [
-    "toast"
-   ]
-  },
-  {
-   "source": "Skipped the final segment",
    "context": [
     "toast"
    ]
@@ -9973,12 +9861,6 @@
    ]
   },
   {
-   "source": "The installed version is not touched yet",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "The language of the PS5 system settings, or English",
    "context": [
     "browser"
@@ -10012,12 +9894,6 @@
    "source": "The message was not confirmed. Check the chat before sending again.",
    "context": [
     "status"
-   ]
-  },
-  {
-   "source": "The new version starts when you open the app again",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -10158,12 +10034,6 @@
    "source": "The related videos could not be loaded.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "The release notes, as the developer wrote them",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -10421,12 +10291,6 @@
    ]
   },
   {
-   "source": "This copy does not update itself",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "This could not be loaded",
    "context": [
     "afterglow"
@@ -10518,21 +10382,9 @@
    ]
   },
   {
-   "source": "This release cannot be installed from here",
-   "context": [
-    "browser"
-   ]
-  },
-  {
    "source": "This release cannot be installed from this copy.",
    "context": [
     "afterglow"
-   ]
-  },
-  {
-   "source": "This release has no notes.",
-   "context": [
-    "browser"
    ]
   },
   {
@@ -11139,14 +10991,6 @@
    ]
   },
   {
-   "source": "Update to {0} now",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "s"
-  },
-  {
    "source": "Updating ProsperoTube",
    "context": [
     "afterglow"
@@ -11287,14 +11131,6 @@
   },
   {
    "source": "Version {0}",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "s"
-  },
-  {
-   "source": "Version {0} is skipped - select to be told again",
    "context": [
     "browser"
    ],
@@ -12726,14 +12562,6 @@
    ],
    "pattern": true,
    "args": "ss"
-  },
-  {
-   "source": "{0} of {1} MB; cancelling leaves the installed app untouched",
-   "context": [
-    "browser"
-   ],
-   "pattern": true,
-   "args": "nn"
   },
   {
    "source": "{0} on this video",

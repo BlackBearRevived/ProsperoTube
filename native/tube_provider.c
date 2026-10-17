@@ -41,12 +41,7 @@
 void tube_update_app_init(void) __attribute__((weak));
 void tube_update_app_shutdown(void) __attribute__((weak));
 void tube_update_app_tick(int service_ready) __attribute__((weak));
-void tube_update_app_classic_notice(void) __attribute__((weak));
-int tube_afterglow_enabled(void) __attribute__((weak));
-int tube_update_app_rows(tube_update_row *rows, int capacity) __attribute__((weak));
 int tube_update_app_action(const char *action) __attribute__((weak));
-const char *tube_update_app_notes(void) __attribute__((weak));
-const char *tube_update_app_notes_title(void) __attribute__((weak));
 #include <sys/stat.h>
 #ifdef EVO_TARGET_PS5
 /* The application sandbox has no working opendir(). */
@@ -4792,7 +4787,6 @@ static void response(int ok, int status, const char *body, size_t size, void *ud
 
 void tube_poll(void) {
     if (tube_update_app_tick) tube_update_app_tick(!g_embedded || embedded_ready());
-    if (!(tube_afterglow_enabled ? tube_afterglow_enabled() : g_ui.interface_kind == TUBE_UI_INTERFACE_AFTERGLOW) && tube_update_app_classic_notice) tube_update_app_classic_notice();
     caption_switch_tick();
     if (g_remote_enabled && tube_remote_state() == TUBE_REMOTE_LISTENING &&
         !strcmp(g_remote_device, tube_remote_device()) && *tube_remote_screen() &&
@@ -5187,17 +5181,6 @@ static int local_catalog(const char *parent, int page, evo_provider_items_cb cb,
             CATALOG_FOLDER(id,g_blocked[i].name,"Cross unblocks this channel for the selected profile");
         }
         cb(1,out,n,total>(page+1)*LOCAL_PAGE,ud);return 1;
-    }
-    if(parent && !strcmp(parent,"description:update")) {
-        /* The newest release's notes in the long-text reader. */
-        const char *notes=tube_update_app_notes?tube_update_app_notes():"",*title=tube_update_app_notes_title?tube_update_app_notes_title():"";
-        memset(&g_description,0,sizeof g_description);
-        copy(g_description.id,sizeof g_description.id,"description:text:update");
-        copy(g_description.content,sizeof g_description.content,*notes?notes:"This release has no notes.");
-        copy(g_description.profile,sizeof g_description.profile,g_library_profile);g_description.scope=g_playlist_scope;
-        CATALOG_FOLDER(g_description.id,*title?title:"Release notes","Release notes; L2 / R2 scroll");
-        copy(out[n-1].overview,sizeof out[n-1].overview,g_description.content);
-        cb(1,out,n,0,ud);return 1;
     }
     if(parent && !strncmp(parent,"description:text:",17)) {
         CATALOG_FOLDER("account:notice","Circle to return","L2 / R2 scroll the description");
@@ -6105,7 +6088,6 @@ static int local_catalog(const char *parent, int page, evo_provider_items_cb cb,
             if (audio) copy(g_audio_language, sizeof g_audio_language, value); else copy(g_language, sizeof g_language, value);
             save();
         }
-        else if (!strncmp(parent, "settings:update:", 16)) { if (tube_update_app_action) tube_update_app_action(parent + 16); }
         else if (!strcmp(parent, "settings:clear-history")) {
             live_retire();
             for (int i = 0; i < g_count; ++i) if (current_record(&g_records[i])) {
@@ -6200,19 +6182,12 @@ static int local_catalog(const char *parent, int page, evo_provider_items_cb cb,
                 g_embedded ? "Phone pairing, chat and comment posting, account history controls, feedback actions and the profile password" :
                 "Phone pairing, voice search, chat and comment posting, account history controls, feedback actions and the profile password");
             for (int i = 0; i < n; ++i) experimental(&out[i]);
-        } else if (!strcmp(parent, "settings:about") || !strncmp(parent, "settings:update:", 16)) {
-            /* An update row acts in place: About is listed again with its new state. */
+        } else if (!strcmp(parent, "settings:about")) {
             char title[96]; tube_about_title(title, sizeof title);
             CATALOG_FOLDER( "account:notice:version", title, TUBE_ABOUT_TAGLINE "; " TUBE_ABOUT_LICENSE);
             /* Written out, not TUBE_ABOUT_BROUGHT and TUBE_ABOUT_UNOFFICIAL: the texts of a row are found by the catalogs' extraction as literals. */
             CATALOG_FOLDER( "account:notice:author", "Brought to you by BlackBearReloaded", "Not affiliated with or endorsed by YouTube or Google");
             CATALOG_FOLDER( "settings:about:credits", "Credits", "What ProsperoTube builds on; the full notices ship with the package");
-            /* Classic has no application modal; retain its update fallback only. */
-            if (!(tube_afterglow_enabled ? tube_afterglow_enabled() : g_ui.interface_kind == TUBE_UI_INTERFACE_AFTERGLOW) && tube_update_app_rows) {
-                tube_update_row rows[10];
-                const int count = tube_update_app_rows(rows, 10);
-                for (int i = 0; i < count; ++i) CATALOG_FOLDER(rows[i].id, rows[i].title, rows[i].detail);
-            }
         } else if (!strcmp(parent, "settings:about:credits")) {
             const tube_about_credit *credit;
             for (int i = page * LOCAL_PAGE; n < LOCAL_PAGE && (credit = tube_about_credit_at(i)) != NULL; ++i) {

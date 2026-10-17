@@ -21,8 +21,7 @@ int main(void) {
     tube_update_status snapshot;
     assert(tube_update_app_offer(&snapshot)); // recovered prepared update still needs consent
     tube_update_app_tick(1); assert(!applied && !tube_update_app_take_restart());
-    tube_update_app_classic_notice(); assert(strstr(tube_update_app_take_notice(), "Settings, About"));
-    tube_update_app_classic_notice(); assert(!tube_update_app_take_notice());
+    assert(!tube_update_app_take_notice()); /* the Afterglow prompt offers it: no notice of its own (1.000.010) */
     tube_update_app_action("install"); tube_update_app_tick(1);
     assert(applied == 1 && tube_update_app_take_restart() && !tube_update_app_take_restart());
     state.phase = TUBE_UPDATE_IDLE; tube_update_app_use((tube_update *)&token);

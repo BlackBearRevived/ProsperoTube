@@ -15,11 +15,6 @@
 extern "C" {
 #endif
 
-/* 1 = the profile's Interface preference is Afterglow, or the file
- * afterglow.on exists in the app's data folder (the console session's
- * override; afterglow.off there keeps the classic browser whatever the
- * preference says). The files are looked at once a second. */
-int tube_afterglow_enabled(void);
 /* 1 = the interface drew the last frame of the provider screen: the pad is
  * its, and the classic browser underneath must not act. */
 int tube_afterglow_shown(void);

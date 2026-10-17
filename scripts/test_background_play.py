@@ -49,7 +49,7 @@ static unsigned selection=7;static std::string profile="guest";
 static bool afterglow=true,phone=false,offer=false,ask=false,pending=false,keyboard=false,canreturn=true;
 static unsigned tube_caption_selection(){return selection;}
 static const char*tube_browse_profile(){return profile.c_str();}
-static int tube_afterglow_enabled(){return afterglow;}static int tube_afterglow_picker_active(){return afterglow;}
+static int tube_afterglow_picker_active(){return afterglow;}
 static int tube_phone_owns_media(){return phone;}
 struct tube_next_offer_t{};static int tube_next_offer(tube_next_offer_t*){return offer;}
 static int tube_manual_navigation_pending(){return pending;}static int tube_playlist_eof_pending(){return pending;}
@@ -135,11 +135,11 @@ int main(){
     tube_background_play_end_pause(1);tube_background_play_clear();assert(!tube_background_play_take_end_pause());
     start();drained=true;tick();controller.paused=false;drained=false;tick();assert(!tube_background_play_take_end_pause());
     tube_background_play_clear();
-    for(int reason=0;reason<6;++reason){manager.current=ScreenId::Browser;start();int stops=controller.stops;
-        if(reason==0)selection=8;if(reason==1)profile="other";if(reason==2)afterglow=false;
+    for(int reason:{0,1,3,4,5}){manager.current=ScreenId::Browser;start();int stops=controller.stops;
+        if(reason==0)selection=8;if(reason==1)profile="other";
         if(reason==3)m_softClose=true;if(reason==4)controller.active=false;if(reason==5)phone=true;
         tick();assert(!tube_background_play_active());assert(controller.stops==stops+(reason<4));
-        afterglow=true;m_softClose=false;phone=false;
+        m_softClose=false;phone=false;
     }
     start();manager.current=ScreenId::Player;int foregroundStops=controller.stops;tick();assert(!tube_background_play_active()&&controller.stops==foregroundStops);manager.current=ScreenId::Browser;
     start();int before=fetches;hidden.fail=true;tick();assert(fetches==before);hidden.fail=false;tick();assert(!tube_background_play_active());

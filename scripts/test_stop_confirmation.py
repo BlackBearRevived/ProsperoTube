@@ -1,4 +1,4 @@
-"""Execute generated modal entry/actions/input for Afterglow and Classic."""
+"""Execute generated modal entry/actions/input: Keep watching first on the console, EVO's order on the host."""
 from pathlib import Path
 import os
 import subprocess
@@ -21,10 +21,6 @@ code = r'''
 #include <cassert>
 #include <cstdint>
 #include <string>
-static bool afterglow;
-#if defined(EVO_AGC_DEVICE)
-static int tube_afterglow_enabled() { return afterglow; }
-#endif
 namespace evo {
 enum class ModalType { ExitConfirm, ResumePrompt };
 enum class ModalDialogEvent { Open };
@@ -50,10 +46,11 @@ static void reset(){playback=Playback{};manager=Manager{};}
 static void press(ModalDialogScreen&d,unsigned p){assert(d.handleInput(p,0,0));}
 }
 int main(){using namespace evo;
- for(bool enabled:{false,true}) {
-  afterglow=enabled;reset();ModalDialogScreen exit(ModalType::ExitConfirm);exit.onEnter();
+ {
+  reset();ModalDialogScreen exit(ModalType::ExitConfirm);exit.onEnter();
+  // Afterglow is the interface (1.000.010): on the console Keep watching always has the focus.
 #if defined(EVO_AGC_DEVICE)
-  const int initial=enabled?0:1;
+  const int initial=0;
 #else
   const int initial=1;
 #endif
@@ -84,4 +81,4 @@ with tempfile.TemporaryDirectory(prefix='tube-stop-focus-') as temp:
                         '-fsanitize=address,undefined', '-fno-omit-frame-pointer', *define,
                         str(temp / 'test.cpp'), '-o', str(binary)], check=True)
         subprocess.run([str(binary)], check=True)
-print('PASS: generated stop entry/input uses Keep watching in Afterglow; Classic, Circle and resume actions retain their behavior; device and host guards pass')
+print('PASS: generated stop entry/input uses Keep watching in Afterglow; Circle and resume actions retain their behavior; device and host guards pass')

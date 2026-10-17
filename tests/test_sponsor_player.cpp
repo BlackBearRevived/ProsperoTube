@@ -44,9 +44,8 @@ static int tube_sponsor_completed() { return sponsor_completed; }
 static void tube_completion_seek_observe(double,int) {}
 struct tube_sponsor_skip_t { double from, to; unsigned rgb, age_ms; const char *category; };
 static double next_target;
-static bool afterglow, undo_ready;
+static bool undo_ready;
 static int skip_starts, undo_starts;
-static int tube_afterglow_enabled() { return afterglow; }
 static bool next_offer_wait, next_offer_ready;
 static int next_offer_direction, next_offer_confirm, next_offer_cancel;
 static int tube_next_offer_hold() { return next_offer_wait; }
@@ -108,7 +107,7 @@ static bool input(unsigned pressed) {
 }
 static void reset() {
     next_offer_wait=next_offer_ready=false;next_offer_direction=next_offer_confirm=next_offer_cancel=0;
-    afterglow = undo_ready = false; skip_starts = undo_starts = 0;
+    undo_ready = false; skip_starts = undo_starts = 0;
     state = Playback{}; manager.returns = 0;
     completion_action=completion_taken=0;
     sponsor_completed=false;
@@ -150,30 +149,29 @@ static void test_background_completion() {
 
 int main() {
     test_background_completion();
-    reset(); afterglow=true;complete=local_finished=next_offer_wait=true;tick();assert(!state.stops && !manager.returns);
+    reset(); complete=local_finished=next_offer_wait=true;tick();assert(!state.stops && !manager.returns);
     next_offer_wait=false;tick();assert(state.stops==1 && manager.returns==1);
-    reset();afterglow=undo_ready=sponsor_completed=local_finished=true;state.paused=true;
+    reset();undo_ready=sponsor_completed=local_finished=true;state.paused=true;
     tick();assert(!state.stops && !local_finish_calls);
     complete=true;assert(input(PadButtons::Cross) && undo_starts==1 && state.sought==12 && state.paused);
-    reset(); afterglow=next_offer_ready=true;playlist_wait=true;
+    reset(); next_offer_ready=true;playlist_wait=true;
     assert(input(PadButtons::Right) && next_offer_direction==1 && !playlist_cancels);
     assert(input(PadButtons::Cross) && next_offer_confirm && !playlist_cancels);
     assert(input(PadButtons::Cross|PadButtons::Circle) && next_offer_cancel && !playlist_cancels);
-    reset();afterglow=next_offer_ready=phone_owns=true;assert(!input(PadButtons::Cross));
+    reset();next_offer_ready=phone_owns=true;assert(!input(PadButtons::Cross));
     reset(); next_target = 90; tick(); assert(skip_starts == 1);
     reset(); next_target = 90; state.seek_accepts = false; tick(); assert(skip_starts == 0 && notices == 1);
-    reset(); next_target = 90; afterglow = show_message = true; tick(); assert(skip_starts == 1 && notices == 0);
-    reset(); afterglow = undo_ready = true; state.paused = true;
+    reset(); next_target = 90; show_message = true; tick(); assert(skip_starts == 1 && notices == 0);
+    reset(); undo_ready = true; state.paused = true;
     assert(input(PadButtons::Cross) && state.sought == 12 && state.paused && undo_starts == 1 && !undo_ready);
-    reset(); afterglow = undo_ready = true; state.seek_accepts = false;
+    reset(); undo_ready = true; state.seek_accepts = false;
     assert(input(PadButtons::Cross) && !state.seeks && !undo_starts && undo_ready && notices == 1);
-    reset(); undo_ready = true; assert(!input(PadButtons::Cross) && !state.seeks);
-    reset(); afterglow = undo_ready = true; m_showStatsForNerds = true;
+    reset(); undo_ready = true; m_showStatsForNerds = true;
     assert(!input(PadButtons::Cross) && !state.seeks);
-    reset(); afterglow = undo_ready = true;
+    reset(); undo_ready = true;
     assert(!input(PadButtons::Cross | PadButtons::Circle) && !state.seeks);
     for (int gate = 0; gate < 6; ++gate) {
-        reset(); afterglow = undo_ready = true;
+        reset(); undo_ready = true;
         state.live = gate == 0; state.scrubbing = gate == 1; complete = gate == 2;
         seeking = gate == 3; g_pp_pb.seek_discarding = gate == 4; pb_prebuffer_hold = gate == 5;
         assert(input(PadButtons::Cross) && !state.seeks && !undo_starts && undo_ready);
@@ -230,11 +228,12 @@ int main() {
     }
     reset(); next_target = 90; tick();
     assert(state.seeks == 1 && state.sought == 90 && !state.stops && !notices);
+    /* The Afterglow player says a skip in its own notice; no toast since Classic went (1.000.010). */
     reset(); next_target = 90; show_message = true; tick();
-    assert(state.seeks == 1 && notices == 1 && !manager.returns);
+    assert(state.seeks == 1 && !notices && !manager.returns);
     for (double end : {100.0, 105.0}) {
         reset(); next_target = end; finish_allowed = true; show_message = true; tick();
-        assert(state.paused && !state.stops && !manager.returns && !state.seeks && notices == 1);
+        assert(state.paused && !state.stops && !manager.returns && !state.seeks && !notices);
         reset(); next_target = end; finish_allowed = true; tick();
         assert(state.paused && !state.stops && !manager.returns && !state.seeks && !notices);
         local_finished=true;tick();assert(state.stops==1 && manager.returns==1);

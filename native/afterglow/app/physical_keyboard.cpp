@@ -46,7 +46,7 @@ void poll(bool browser_active)
         for (auto &device : devices) device.input.repeat(false, now, typed);
         return;
     }
-    if (!ready && now >= retry_at && tube_afterglow_enabled())
+    if (!ready && now >= retry_at)
     {
         retry_at = now + 3000000;
         std::int32_t user = -1;

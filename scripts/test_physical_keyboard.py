@@ -23,7 +23,6 @@ extern "C" int sceKeyboardInit(){return 0;}
 extern "C" int sceKeyboardOpen(std::int32_t u,std::int32_t t,std::int32_t i,const void *p){assert(u==1&&!t&&!p);++opens;return i<2?i:-1;}
 extern "C" int sceKeyboardClose(std::int32_t h){assert(h==0||h==1);++closes;return 0;}
 extern "C" int sceKeyboardRead(std::int32_t h,void *out,std::int32_t capacity){assert(capacity==16);++reads;if(!h)return 0;int n=0;for(auto r:pending)static_cast<Report*>(out)[n++]=r;pending.clear();return n;}
-extern "C" int tube_afterglow_enabled(){return 1;}
 extern "C" int tube_afterglow_shown(){return shown;}
 extern "C" int evo_keyboard_is_open(){return ime;}
 static void report(int key,bool connected=true){Report r{};r.connected=connected;r.keys[0]=key;pending.push_back(r);}

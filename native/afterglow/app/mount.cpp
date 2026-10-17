@@ -4,11 +4,10 @@
 //
 // The app's Platform (EVO's AGC batch for textures, EVO's network for
 // pictures, the asset bundle, the app's catalogs), the frame's life, the pad
-// and the hand-over of a chosen video to the player the classic browser uses.
+// and the hand-over of a chosen video to EVO's player.
 // Console only: nothing here is compiled for the host.
 
 #include "afterglow/app/mount.hpp"
-#include "afterglow/app/kit_text.hpp"
 #include "afterglow/app/physical_keyboard.hpp"
 
 #include "afterglow/app/afterglow.h"
@@ -53,15 +52,6 @@ double monotonic_seconds()
     timespec now{};
     clock_gettime(CLOCK_MONOTONIC, &now);
     return static_cast<double>(now.tv_sec) + static_cast<double>(now.tv_nsec) * 1e-9;
-}
-
-bool file_exists(const char *name)
-{
-    std::FILE *file = std::fopen(evo_data_path(name), "rb");
-    if (file == nullptr)
-        return false;
-    std::fclose(file);
-    return true;
 }
 
 class AppPlatform final : public Platform
@@ -232,25 +222,6 @@ TextSetup app_text_setup(Platform &platform, int height)
     return setup;
 }
 
-// The classic interface (#4): EVO's kit screens over the classic browser (the player's controls,
-// the caption and option lists, dialogs, toasts) draw with the same four fonts, and without the
-// engine their baked faces draw every letter they lack as '?'. Whoever runs the frame drives the
-// installed engine: the interface's mounts while Afterglow is on, these two calls otherwise.
-struct KitText
-{
-    AppPlatform platform;
-    std::unique_ptr<TextEngine> text;
-    bool tried = false;
-    unsigned frame = ~0u;
-};
-KitText *g_kit_text = nullptr;
-
-void kit_text_release()
-{
-    if (g_kit_text != nullptr)
-        g_kit_text->text.reset();
-}
-
 struct Mount
 {
     AppPlatform platform;
@@ -278,12 +249,6 @@ bool g_cold = true; // the first frame of this run opens with the opening moment
 
 bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, float dt, int width, int height)
 {
-    if (!tube_afterglow_enabled())
-    {
-        if (g_mount != nullptr)
-            g_mount->shown = false;
-        return false;
-    }
     if (g_mount == nullptr)
         g_mount = new Mount();
     Mount &m = *g_mount;
@@ -293,7 +258,6 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
     const TubeUiPrefs *prefs = tube_ui_prefs();
     if (!m.frame)
     {
-        kit_text_release(); // the classic screens' engine, when they had one: the interface's takes over
         std::string why;
         m.text = TextEngine::create(m.platform, app_text_setup(m.platform, height), &why);
         if (m.text)
@@ -396,62 +360,9 @@ bool mount_render(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, fl
     return true;
 }
 
-void kit_text_begin(evo::hui_agc::AgcBatch &batch, const hui::ui::Fonts &fonts, int height, unsigned frame)
-{
-    if (tube_afterglow_enabled())
-        return; // the interface's mounts run the engine's frames
-    if (g_kit_text == nullptr)
-        g_kit_text = new KitText();
-    KitText &k = *g_kit_text;
-    k.platform.set_batch(&batch);
-    if (gfx::Font::shaper == nullptr)
-    {
-        if (!k.text && !k.tried)
-        {
-            k.tried = true;
-            std::string why;
-            k.text = TextEngine::create(k.platform, app_text_setup(k.platform, height), &why);
-            if (!k.text)
-                evo_boot_log("classic: the text engine did not start (%s); the kit's baked fonts draw", why.c_str());
-        }
-        if (!k.text)
-            return;
-        k.text->bind(fonts); // also after the interface's engine went away with the interface
-    }
-    if (k.frame != frame)
-    {
-        k.frame = frame;
-        static_cast<TextEngine *>(gfx::Font::shaper)->begin_frame();
-    }
-}
-
-void kit_text_end()
-{
-    if (!tube_afterglow_enabled() && gfx::Font::shaper != nullptr)
-        static_cast<TextEngine *>(gfx::Font::shaper)->end_frame();
-}
-
 } // namespace afterglow
 
 using afterglow::g_mount;
-
-extern "C" int tube_afterglow_enabled(void)
-{
-    static double checked = -10.0;
-    static bool on_file = false;
-    static bool off_file = false;
-    const double now = afterglow::monotonic_seconds();
-    if (now - checked > 1.0)
-    {
-        checked = now;
-        on_file = afterglow::file_exists("afterglow.on");
-        off_file = afterglow::file_exists("afterglow.off");
-    }
-    if (off_file)
-        return 0;
-    const TubeUiPrefs *prefs = tube_ui_prefs();
-    return on_file || (prefs != nullptr && prefs->interface_kind == TUBE_UI_INTERFACE_AFTERGLOW) ? 1 : 0;
-}
 
 extern "C" int tube_afterglow_shown(void)
 {

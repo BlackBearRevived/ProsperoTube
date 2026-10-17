@@ -10,9 +10,9 @@ place. It
     them to EVO's Makefile, with the faces of the approved boards as assets;
   - hooks EVO in three places: where the provider screen is drawn, where it
     takes the pad, and where the kit screens report what is on display.
-The interface draws only while the Interface preference (or the console
-session's override file) says so; with it off, nothing of EVO behaves
-differently.
+Afterglow is the only interface: it draws the YouTube provider's screen
+whenever the kit is up. When the kit cannot start, the provider screen draws
+native/youtube.rml, the page that says so, with Retry and Exit.
 """
 import pathlib
 import shutil
@@ -23,13 +23,16 @@ import ui_kit
 FONTS = (("Inter-Regular.ttf", "afterglow-inter-regular.ttf"), ("Inter-SemiBold.ttf", "afterglow-inter-semibold.ttf"),
          ("Montserrat-Medium.ttf", "afterglow-montserrat-medium.ttf"), ("DejaVuSansMono.ttf", "afterglow-dejavu-sans-mono.ttf"))
 FONT_LICENSES = ("Inter-LICENSE.txt", "Montserrat-LICENSE.txt", "DejaVu-LICENSE.txt")
+# The face the app carries for Devanagari (native/fonts, SIL OFL 1.1), read by the text engine from the
+# bundle (native/afterglow/text_setup.hpp).
+CARRIED = (("NotoSansDevanagari-Regular.ttf", "NotoSansDevanagari-OFL.txt"),)
 
 RENDER = '''int evo_hui_render_afterglow(int width, int height)
 {
     /* ProsperoTube: the Afterglow interface draws the YouTube provider's screen
      * with this application's batch and fonts (native/afterglow/app/mount.cpp). */
     Kit &k = kit();
-    if (!tube_afterglow_enabled() || !k.start())
+    if (!k.start())
         return 0;
     const float dt = k.step();
     evo_agc_runtime_frame_begin();
@@ -54,7 +57,7 @@ FOCUS = '''    Kit &k = kit();
 '''
 
 PAD = '''    // ProsperoTube Afterglow: while the interface of the kit is on screen the pad is its, and a video it
-    // chose goes to the player the classic browser uses.
+    // chose goes to EVO's player.
     if (!m_streamPick && tube_afterglow_shown()) {
         tube_afterglow_input(pressed, held);
         char tube_item[EVO_PROVIDER_MAX_ITEM_ID], tube_title[EVO_PROVIDER_MAX_TITLE], tube_list[101];
@@ -72,7 +75,7 @@ PAD = '''    // ProsperoTube Afterglow: while the interface of the kit is on scr
     }
 '''
 
-OFFER = '''/* ProsperoTube Afterglow: a video chosen in the interface of the kit, offered as the classic browser offers one. */
+OFFER = '''/* ProsperoTube Afterglow: a video chosen in the interface of the kit, offered to the provider screen's start. */
 extern "C" void evo_rmlui_provider_offer_selection(const char *item_id, const char *title, int is_live, long long resume_sec,
                                                    const char *playlist, int playlist_index, unsigned playlist_scope)
 {
@@ -82,7 +85,7 @@ extern "C" void evo_rmlui_provider_offer_selection(const char *item_id, const ch
     std::snprintf(g_selection.title, sizeof(g_selection.title), "%s", title ? title : "");
     g_selection.is_live = is_live;
     g_selection.resume_sec = resume_sec;
-    /* #12: the list it was chosen from, as a classic row carries it, so the next video continues there. */
+    /* #12: the list it was chosen from, so the next video continues there. */
     std::snprintf(g_selection.playback_playlist, sizeof(g_selection.playback_playlist), "%s", playlist ? playlist : "");
     g_selection.playback_index = playlist && *playlist ? playlist_index : 0;
     g_selection.playback_scope = playlist && *playlist ? playlist_scope : 0u;
@@ -221,6 +224,9 @@ def apply(root, work, replace, player):
         shutil.copyfile(kit / "third_party/fonts" / name, notices / ("afterglow-" + name))
     for file in sorted((root / "native/text/licenses").iterdir()):
         shutil.copyfile(file, notices / ("text-" + file.name))
+    for font, licence in CARRIED:
+        shutil.copyfile(root / "native/fonts" / font, evo / "assets/fonts" / font)
+        shutil.copyfile(root / "native/fonts" / licence, notices / licence)
 
     makefile = (evo / "Makefile").read_text(encoding="utf-8")
     if "ui_kit/src/afterglow" not in makefile:
@@ -314,9 +320,9 @@ BUSY = '''    /* ProsperoTube Afterglow: how the start of a chosen video stands,
 
 
 # #8: every YouTube start and every failed open is logged by what the address is (scheme, host kind,
-# stream kind, length; tube_media_url_describe), never by the signed address itself, in both interfaces.
+# stream kind, length; tube_media_url_describe), never by the signed address itself.
 START_NOTE = '''    snprintf(evo_stream_headers, sizeof evo_stream_headers, "%s", c.headers);
-    if (src.provider == "youtube") tube_media_open_note(tube_afterglow_shown() ? "start afterglow" : "start classic", c.url, 0);
+    if (src.provider == "youtube") tube_media_open_note("start", c.url, 0);
 '''
 OPEN_NOTE = '''    if (open_rc < 0) {
         if (source.provider == "youtube") tube_media_open_note("open failed", filePath.c_str(), open_rc);
@@ -353,13 +359,12 @@ def start_hooks(work, replace, player):
 
 # ---- package H: the player (docs/afterglow/ARCHITECTURE.md, section 12b) ----------------------------
 # The player stays EVO's PlayerScreen with ProsperoTube's overlays: playback, the pad and every menu
-# are untouched. While the Interface preference is Afterglow, what EVO hands its kit application for
-# the player (the controls, the caption picker, the list of the options, the dialog, the toast) is also
-# kept by native/afterglow/player/app/mount.cpp, which draws it instead of EVO's own kit screens. With
-# the preference on Classic none of the lines added here runs.
+# are untouched. What EVO hands its kit application for the player (the controls, the caption picker,
+# the list of the options, the dialog, the toast) is also kept by native/afterglow/player/app/mount.cpp,
+# which draws it instead of EVO's own kit screens.
 
 PLAYER_FOCUS = '''    /* package H: while the Afterglow player drew its controls or a sheet, its own snapshot is the report. */
-    if (k.state == Kit::up && tube_afterglow_enabled())
+    if (k.state == Kit::up)
     {
         const char *player_report = afterglow::player_snapshot(k.frame_serial);
         if (player_report[0] != '\\0')
@@ -372,7 +377,7 @@ PLAYER_FOCUS = '''    /* package H: while the Afterglow player drew its controls
 '''
 
 PLAYER_LIST = '''    /* package H: the player's own list (options, their choices, related videos) is a sheet over the video. */
-    if (tube_afterglow_enabled() && afterglow::player_list_is_sheet())
+    if (afterglow::player_list_is_sheet())
         return k.render(
             Screen::list, width, height,
             [&](float dt, hui::gfx::DrawList &list, const Context &) {
@@ -403,17 +408,17 @@ def player_mount(work, replace, player):
                          ("list.set(*params)", "player_set_list(*params)"), ("dialog.set(*params)", "player_set_dialog(*params)"),
                          ("toast.set(*params)", "player_set_toast(*params)")):
         replace(app, "    if (params)\n        kit()." + member + ";\n}",
-                "    if (params)\n        kit()." + member + ";\n    if (params && tube_afterglow_enabled()) /* package H */\n        afterglow::" + keep + ";\n}")
+                "    if (params)\n        kit()." + member + ";\n    if (params) /* package H */\n        afterglow::" + keep + ";\n}")
     replace(app, "    if (hud)\n        kit().osd.set_hud(*hud);\n}",
-            "    if (hud)\n        kit().osd.set_hud(*hud);\n    if (hud && tube_afterglow_enabled()) /* package H */\n        afterglow::player_set_details(*hud);\n}")
+            "    if (hud)\n        kit().osd.set_hud(*hud);\n    if (hud) /* package H */\n        afterglow::player_set_details(*hud);\n}")
     # ... and drawn by it instead of EVO's own kit screen.
     replace(app, "            k.osd.update(dt);\n            k.osd.draw(list, ctx);\n",
             "            k.osd.update(dt);\n            /* package H: the same state in the Afterglow design. */\n"
-            "            if (tube_afterglow_enabled() && afterglow::player_draw_controls(list, k.fonts, *k.textures, dt, k.frame_serial))\n"
+            "            if (afterglow::player_draw_controls(list, k.fonts, *k.textures, dt, k.frame_serial))\n"
             "                return;\n            k.osd.draw(list, ctx);\n")
     replace(app, "            k.subtitles.update(dt);\n            k.subtitles.draw(list, ctx);\n",
             "            k.subtitles.update(dt);\n            /* package H */\n"
-            "            if (tube_afterglow_enabled() && afterglow::player_draw_captions_picker(list, k.fonts, dt, k.frame_serial))\n"
+            "            if (afterglow::player_draw_captions_picker(list, k.fonts, dt, k.frame_serial))\n"
             "                return;\n            k.subtitles.draw(list, ctx);\n")
     replace(app, "int evo_hui_render_list(int width, int height)\n{\n    Kit &k = kit();\n",
             "int evo_hui_render_list(int width, int height)\n{\n    Kit &k = kit();\n" + PLAYER_LIST)
@@ -421,7 +426,7 @@ def player_mount(work, replace, player):
     for part, draw in (("dialog", "player_draw_dialog"), ("toast", "player_draw_toast")):
         replace(app, pad + "k." + part + ".update(dt);\n" + pad + "k." + part + ".draw(list, ctx);\n",
                 pad + "k." + part + ".update(dt);\n" + pad + "/* package H */\n"
-                + pad + "if (tube_afterglow_enabled() && afterglow::" + draw + "(list, k.fonts, dt, k.frame_serial, " + PLAYER_PAGE + "))\n"
+                + pad + "if (afterglow::" + draw + "(list, k.fonts, dt, k.frame_serial, " + PLAYER_PAGE + "))\n"
                 + pad + "    return;\n" + pad + "k." + part + ".draw(list, ctx);\n")
     replace(app, "    if (k.state != Kit::up || k.drawn_last_frame == Screen::none)\n        return nullptr;\n    const char *doc = doc_name(k.drawn_last_frame);",
             PLAYER_FOCUS + "    if (k.state != Kit::up || k.drawn_last_frame == Screen::none)\n        return nullptr;\n    const char *doc = doc_name(k.drawn_last_frame);")
@@ -437,6 +442,6 @@ def stop_confirmation_focus(replace, player):
     replace(modal, default, default +
             '#if defined(EVO_AGC_DEVICE)\n'
             '    // ProsperoTube H11: Keep watching is the safe primary action in Afterglow.\n'
-            '    if (m_type == ModalType::ExitConfirm && tube_afterglow_enabled())\n'
+            '    if (m_type == ModalType::ExitConfirm)\n'
             '        m_focusedButton = 0;\n'
             '#endif\n')

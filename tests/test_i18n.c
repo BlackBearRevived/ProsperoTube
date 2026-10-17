@@ -67,10 +67,8 @@ int main(void) {
         assert(tr("Seek interval: 1 second", 0) && strstr(out, "1"));
         assert(tr("Seek interval: 10 seconds", 0) && strstr(out, "10"));
         assert(tr("12 channels marked as watched", 0) && strstr(out, "12"));
-        /* Lines the updater makes at run time: versions, percentages and names pass through, a known reason is translated. */
-        assert(tr("Update to 1.2.3 now", 0) && strstr(out, "1.2.3"));
-        assert(tr("Downloading: 37% - select to cancel", 0) && strstr(out, "37"));
-        assert(tr("3 of 12 MB; cancelling leaves the installed app untouched", 0) && strstr(out, "3") && strstr(out, "12"));
+        /* Lines the updater makes at run time: versions and names pass through, a known reason is translated.
+         * (About's update rows went with Classic in 1.000.010: Afterglow's prompt offers an update.) */
         assert(tr("What is new in ProsperoTube 0.2.0", 0) && strstr(out, "ProsperoTube 0.2.0") && strcmp(out, "What is new in ProsperoTube 0.2.0"));
         assert(tr("The catalog signature, hash or sequence could not be verified. No update was accepted.", 0));
         assert(tr("Separate settings per account: on", TUBE_I18N_LABELS) && tr("Theme: Teal (true black)", TUBE_I18N_LABELS));
