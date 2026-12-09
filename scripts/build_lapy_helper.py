@@ -26,7 +26,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".deps/lapy"
-LAPY_URL = "https://github.com/blackbearreloaded/PS5-Lapy-JB-Daemon.git"
+LAPY_URL = "https://github.com/BlackBearRevived/ps5-lapy-bootstrap.git"
 LAPY_COMMIT = "57fcc19b7f57e46c823d6f2a6c6233ebf3288079"
 LAPY = CACHE / f"PS5-Lapy-JB-Daemon-{LAPY_COMMIT[:7]}"
 SDK = CACHE / "ps5-payload-sdk-v0.42"

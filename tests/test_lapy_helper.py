@@ -48,7 +48,7 @@ def _expect_refusal(action, text):
 
 def test_pins_match_prosperoeden():
     # ProsperoEden tools/deps.json and tools/build-lapy-helper.py at 971ad0a (2026-10-13).
-    assert helper.LAPY_URL == "https://github.com/blackbearreloaded/PS5-Lapy-JB-Daemon.git"
+    assert helper.LAPY_URL == "https://github.com/BlackBearRevived/ps5-lapy-bootstrap.git"
     assert helper.LAPY_COMMIT == "57fcc19b7f57e46c823d6f2a6c6233ebf3288079"
     assert helper.SDK_URL.endswith("/sdk/releases/download/v0.42/ps5-payload-sdk.zip")
     assert helper.SDK_SHA256 == "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da"
