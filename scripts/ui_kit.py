@@ -24,7 +24,7 @@ import tarfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 COMMIT = "bbe19054ee2e7ec069254775273aeb8846c4bd3e"
-ADDRESS = "https://github.com/blackbearreloaded/ps5-homebrew-ui.git"
+ADDRESS = "https://github.com/BlackBearRevived/ps5-homebrew-ui.git"
 LOCK = ROOT / "scripts/ui_kit.lock.json"
 # What the app and its tests take from the kit; nothing else is hashed or used.
 USED = ("src/", "assets/fonts/", "assets/audio/", "host/platform_host.cpp", "third_party/stb/", "tools/font-baker/",
