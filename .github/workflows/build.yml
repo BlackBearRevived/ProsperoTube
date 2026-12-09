@@ -44,6 +44,10 @@ jobs:
       key: ${{ steps.key.outputs.key }}
 
     steps:
+      # The EVO player's own submodule still names the account this project moved away from.
+      - name: Point old submodule addresses at the current account
+        run: git config --global url."https://github.com/BlackBearRevived/".insteadOf "https://github.com/blackbearreloaded/"
+
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,6 +163,10 @@ jobs:
       artifact: ${{ steps.label.outputs.artifact }}
 
     steps:
+      # The EVO player's own submodule still names the account this project moved away from.
+      - name: Point old submodule addresses at the current account
+        run: git config --global url."https://github.com/BlackBearRevived/".insteadOf "https://github.com/blackbearreloaded/"
+
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -394,6 +402,10 @@ jobs:
     timeout-minutes: 150
 
     steps:
+      # The EVO player's own submodule still names the account this project moved away from.
+      - name: Point old submodule addresses at the current account
+        run: git config --global url."https://github.com/BlackBearRevived/".insteadOf "https://github.com/blackbearreloaded/"
+
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
